@@ -113,9 +113,10 @@ tracked; their data in `figures/paper/data/` are.
 ## G9. Decisions for the authors
 
 - **Citation.** The code is under the MIT License and the data and figures
-  under CC BY 4.0 (`LICENSE`, `LICENSE-DATA`), but there is no citation
-  metadata (`CITATION.cff`) yet. The paper's Code availability and Data
-  availability statements should point to this repository with a tag or commit.
+  under CC BY 4.0 (`LICENSE`, `LICENSE-DATA`), and `CITATION.cff` describes the
+  repository. The paper's reference (arXiv identifier) and a DOI for an
+  archived release (for example Zenodo) still have to be added; the paper's
+  Code availability and Data availability statements should cite that release.
 - **Policy storage.** Only the 32 policy files of training seed 17 are in this
   repository (about 52 MB). The other 160 (about 260 MB) stay in the research
   repository at `5e587d3`, listed with their SHA-256 in `results/manifest.json`.

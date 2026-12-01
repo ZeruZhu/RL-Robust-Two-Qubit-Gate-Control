@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper and this repository."
+title: "Reinforcement Learning for Robust Two-Qubit Gate Control: code and data"
+type: software
+authors:
+  - family-names: Shen
+    given-names: Tong
+    affiliation: Stony Brook University
+  - family-names: Zhu
+    given-names: Zeru
+    affiliation: Stony Brook University
+  - family-names: Choi
+    given-names: Hyeongrak
+    affiliation: Stony Brook University
+  - family-names: Liu
+    given-names: Ji
+    affiliation: Stony Brook University
+repository-code: "https://github.com/ZeruZhu/RL-Robust-Two-Qubit-Gate-Control"
+abstract: >-
+  Code, trained policies and per-task results for the paper "Reinforcement
+  Learning for Robust Two-Qubit Gate Control": a reinforcement-learning
+  calibration of two-qubit gates that starts from a KAK reference pulse and
+  adjusts its Walsh coefficients, with GRAPE and CRAB benchmarks.
+keywords:
+  - quantum control
+  - reinforcement learning
+  - two-qubit gates
+  - robust control
+license:
+  - MIT
+  - CC-BY-4.0
