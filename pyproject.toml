@@ -12,6 +12,7 @@ dependencies = ["numpy>=1.26", "scipy>=1.11", "PyYAML>=6", "gymnasium>=0.29"]
 
 [project.optional-dependencies]
 train = ["torch>=2.2"]
+plot = ["matplotlib>=3.8"]
 test = ["pytest>=8"]
 
 [tool.setuptools.packages.find]

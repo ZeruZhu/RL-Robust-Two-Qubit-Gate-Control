@@ -4,13 +4,13 @@ import subprocess
 import sys
 
 from walsh_rl.config import dump_config, load_config
-from walsh_rl.training.fidelity_only_multi_agent import FidelityOnlyTrainingConfig
+from walsh_rl.training.staged_training import StageTrainingConfig
 
 
 def test_stage_cli_does_not_relabel_an_existing_run(tmp_path):
     root = Path(__file__).resolve().parents[1]
     env = load_config(root/"configs/su4_segment.yaml")
-    config = FidelityOnlyTrainingConfig(env_config=env, active_stage="alpha_0",
+    config = StageTrainingConfig(env_config=env, active_stage="alpha_0",
         input_cache_dir=str(tmp_path/"input"), output_dir=str(tmp_path/"output"), seed=999)
     run = tmp_path/"output"
     run.mkdir()

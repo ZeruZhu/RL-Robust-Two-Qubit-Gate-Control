@@ -132,8 +132,16 @@ def kak_exchange_coefficients(
     config: dict,
     target: np.ndarray | None = None,
     initial: np.ndarray | None = None,
+    factor_signs: tuple[int, int, int, int] = (1, 1, 1, 1),
 ) -> np.ndarray:
-    """Return 7-segment KAK-exchange physical coefficients with W0 populated."""
+    """Return 7-segment KAK-exchange physical coefficients with W0 populated.
+
+    ``factor_signs`` multiplies the SU(2) factors (right_1, right_2, left_1,
+    left_2) of the decomposition. U and -U implement the same gate, but they
+    compile to different constant pulses. Which sign ``canonical_decomposition``
+    returns depends on the floating-point details of the eigensolver, so it can
+    differ between numerical environments; see docs/reproduction_gaps.md.
+    """
 
     segment_time = float(config.get("segment_time", 10.0e-9))
     num_modes = int(config.get("num_walsh_modes", 2))
@@ -143,6 +151,13 @@ def kak_exchange_coefficients(
         initial = qops.gate_by_name(config.get("initial_gate", "II"))
     residual = np.asarray(target, dtype=np.complex128) @ np.asarray(initial, dtype=np.complex128).conj().T
     decomposition = canonical_decomposition(residual)
+    signs = tuple(int(value) for value in factor_signs)
+    if len(signs) != 4 or any(value not in (-1, 1) for value in signs):
+        raise ValueError("factor_signs must hold four entries of +1 or -1")
+    decomposition.right_1 = signs[0] * decomposition.right_1
+    decomposition.right_2 = signs[1] * decomposition.right_2
+    decomposition.left_1 = signs[2] * decomposition.left_1
+    decomposition.left_2 = signs[3] * decomposition.left_2
 
     h_gate = qops.H_GATE
     convention = str(

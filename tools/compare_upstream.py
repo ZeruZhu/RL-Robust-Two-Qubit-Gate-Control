@@ -1,4 +1,10 @@
-"""Check pulse, feedback, and action-response parity against a research checkout."""
+"""Check pulse, feedback, and action-response parity against the research code.
+
+Runs the released simulator and calibration environment side by side with the
+original modules of the research repository (branch paper-experiments-20261014,
+directory function_basis_rl/walsh_reproduction) on the same tasks and random
+actions, for all four released settings.
+"""
 from __future__ import annotations
 
 import argparse
@@ -11,20 +17,23 @@ import sys
 import numpy as np
 
 from walsh_rl.config import load_config
-from walsh_rl.envs.fidelity_only_multi_agent_env import FIDELITY_ONLY_STAGE_ORDER, FidelityOnlyEightAgentEnv
+from walsh_rl.envs.calibration_env import STAGE_ORDER, CalibrationEnv
 from walsh_rl.envs.two_qubit_env import TwoQubitWalshEnv
 
+SOURCE_REVISION = "5e587d39dc39c8c72a9dda22559cd17892e73dd3"
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream", type=Path, required=True,
-                        help="Root of the original research repository")
+                        help="Root of a checkout or archive of the research repository")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=args.upstream, text=True).strip()
-    expected = "321d1ee8b038e3399e44d5d38109c52df1011d7c"
-    if revision != expected:
-        parser.error(f"Expected source revision {expected}; found {revision}")
+    if (args.upstream / ".git").exists():
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=args.upstream, text=True).strip()
+        if revision != SOURCE_REVISION:
+            parser.error(f"Expected source revision {SOURCE_REVISION}; found {revision}")
+    else:
+        revision = f"{SOURCE_REVISION} (archive without git metadata; revision taken on trust)"
     sys.path.insert(0, str(args.upstream / "function_basis_rl"))
     prefix = "walsh_reproduction.walsh_rl.envs."
     OriginalSimulator = importlib.import_module(prefix + "two_qubit_env").TwoQubitWalshEnv
@@ -59,8 +68,8 @@ def main():
                            cumulative_pulse_evaluations=1)
             rng = np.random.default_rng(seed)
             for _ in range(2):
-                for stage in FIDELITY_ONLY_STAGE_ORDER:
-                    original, extracted = OriginalEnv(config, active_stage=stage), FidelityOnlyEightAgentEnv(config, active_stage=stage)
+                for stage in STAGE_ORDER:
+                    original, extracted = OriginalEnv(config, active_stage=stage), CalibrationEnv(config, active_stage=stage)
                     old_obs, _ = original.reset_from_context(context)
                     new_obs, _ = extracted.reset_from_context(context)
                     compare("observation", old_obs, new_obs, 2e-6)

@@ -1,0 +1,33 @@
+# Figure style and binning for scripts/make_paper_figures.py (Figs. 2-7 of the paper).
+style:
+  width_mm: 88
+  font_size_pt: 8
+  tick_size_pt: 8
+  inset_tick_size_pt: 8
+  main_linewidth_pt: 1.25
+  aux_linewidth_pt: 0.5
+  # The paper figures use Helvetica Neue. Point PAPER_FONT_PATH at its font
+  # files to reproduce them exactly; otherwise the first available fallback is used.
+  font_family: Helvetica Neue
+  fallback_font_families: [Nimbus Sans, Liberation Sans, DejaVu Sans]
+  colors:
+    segment_projection: "#0072B2"
+    global_projection: "#7B3294"
+    fidelity_only: "#4D4D4D"
+    grape: "#D55E00"
+    crab: "#009E73"
+    kak: "#999999"
+
+# Figs. 3-5: common logarithmic infidelity bins.
+histogram:
+  infidelity_min: 0.005
+  infidelity_max: 1.0
+  bins: 60
+
+# Fig. 7: detuning bins (from results/detuning/.../binning.json) by fidelity bins.
+detuning:
+  magnitude_max_sigma: 4.0
+  detuning_bins: 40
+  fidelity_bins: 40
+  fidelity_min: 0.2
+  fidelity_max: 1.0

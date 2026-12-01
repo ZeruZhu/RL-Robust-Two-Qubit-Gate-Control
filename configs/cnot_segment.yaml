@@ -14,8 +14,6 @@ walsh_order: sequency
 noise_observability: hidden
 reward_eps: 1.0e-08
 reward_mode: log_infidelity
-horizon_end: terminated
-disable_analytic_reference: true
 seed: 17
 control_bounds:
   gamma_phase_max: 3.141592653589793

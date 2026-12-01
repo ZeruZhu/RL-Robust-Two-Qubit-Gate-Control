@@ -1,9 +1,10 @@
-# Direct dependency versions exercised on Windows x64 / Python 3.13 / CPU.
+# Direct dependency versions used for the release checks (Linux x86-64, Python 3.13, CPU).
 # This is a constraints file, not a transitive or cross-platform lockfile.
-numpy==2.1.3
-scipy==1.15.2
-PyYAML==6.0.2
-gymnasium==1.0.0
-torch==2.7.0
-pytest==8.4.1
-setuptools==75.3.0
+numpy==2.5.3
+scipy==1.18.1
+PyYAML==6.0.3
+gymnasium==1.4.0
+torch==2.15.0
+matplotlib==3.11.2
+pytest==9.1.1
+setuptools==84.2.1

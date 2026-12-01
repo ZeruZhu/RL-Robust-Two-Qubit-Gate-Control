@@ -1,60 +1,102 @@
 # Provenance
 
-## Research Code
+## Sources
 
-- Upstream repository: <https://github.com/ZeruZhu/RL_Quantum_Gate_Control>
-- Selected branch: `paper-experiments-20261014`
-- Selected commit: `321d1ee8b038e3399e44d5d38109c52df1011d7c`
-- Selection date: 2026-11-20
-- Relevant upstream directory: `function_basis_rl/walsh_reproduction/`
+- Research repository: <https://github.com/ZeruZhu/RL_Quantum_Gate_Control>
+- Branch `paper-experiments-20261014`, commit `5e587d39dc39c8c72a9dda22559cd17892e73dd3`
+- Directory `function_basis_rl/walsh_reproduction/`
+- Release assembled on 2026-12-01.
 
-Selected components have been extracted from this revision. The
-`source_manifest.json` records their original paths, source hashes, and changes.
-The research repository remains unchanged. This revision does not by itself
-specify the checkpoints or the set of runs behind each result.
+The research repository is unchanged. `docs/source_manifest.json` maps every
+extracted source file to its place here, with SHA-256 hashes on both sides.
 
-## Extraction Changes
+## Results
 
-- Installed-package imports replace research-workspace path manipulation.
-- The simulation backend is restricted to the 27-control, seven-segment
-  exchange model. Earlier control parameterizations and observation modes
-  are not included. Reference-midpoint projection kernels retain the upstream
-  numerical calculations and null-direction safeguard.
-- The KAK module retains the exchange-compiled reference convention. The
-  original convention name in configurations is preserved for checkpoint
-  compatibility; it does not select a separate method in this repository.
-- TD3 architecture, action scales, observations, reward, stage order, checkpoint
-  format, and materialized-context protocol are retained. The discarded
-  alpha-accumulation mode is rejected; all families use accept/reject updates.
-- PyTorch loading modes are explicit: inference checkpoints use weights-only
-  loading, while trusted training-resume files retain their NumPy/RNG payload.
-  A resume round-trip test covers this portability correction.
-- Internal `fidelity_only_*` names and serialized keys are retained to preserve
-  compatibility with existing checkpoints. They support all three released
-  feedback settings, not only the fidelity-only ablation.
-- GRAPE and CRAB numerical kernels are separated from cluster orchestration.
-  The new benchmark CLI consumes explicit contexts and settings. It does not
-  copy cluster paths or the old plotting/aggregation pipeline.
-- CLI filenames and experiment labels are simplified. Configuration numerical
-  values are retained. Training entry points reject reuse of a run directory
-  with a different training configuration before writing metadata. New pipeline
-  orchestration, packaging, tests, and documentation are local additions.
+`tools/import_experiment_results.py --source <research checkout> --output results`
+builds `results/` from the research repository. It takes the run list from the
+figure snapshot of the research repository (`paper_figures/guide_figure_sources.json`
+and `paper_figures/data/guide_snapshot/`), and for every run it checks that
 
-The exact source comparison is recorded in `validation/upstream_parity.json`.
-The separate frozen CRAB source snapshot used by the original benchmark
-launcher is not tracked upstream; its equivalence remains open item A09.
+- the configuration of every stage equals `configs/<setting>.yaml` apart from the training seed,
+- the environment signature stored in every policy equals that configuration,
+- the policy hashes equal those recorded with the test evaluation,
+- the per-task test fidelities reproduce the recorded cycle means to 1e-12
+  (for `su4_segment` seeds 29 and 43, whose ten-cycle summary was not committed,
+  cycles 1-5 are checked against the five-cycle summary to 1e-5),
+- the KAK reference fidelities agree across all runs and with the benchmark files,
+- the GRAPE and CRAB fidelities equal the figure snapshot.
 
-Licensing, contributor attribution, and any third-party notices must be
-confirmed before public distribution. No author identity or license is
-invented during extraction.
+It copies the policy files of training seed 17 only and records the others
+(path, SHA-256, source file) under `policies_not_in_repository` in
+`results/manifest.json`.
 
-## Overview Figure
+Afterwards `tools/reconstruct_test_references.py` writes
+`results/contexts/su4_test_references.*` (see
+[reproduction gaps, G1](reproduction_gaps.md#g1-kak-reference-sign-depends-on-the-numerical-environment)).
+Run it again whenever the import tool has rewritten `results/manifest.json`.
 
-The six standalone TikZ source files in `figures/method_overview/source/`
-were copied without content changes from the project-maintained overview
-figure on 2026-11-20. They are maintained separately from the upstream research
-repository. The PDF and PNG in this repository are rebuilt from these sources
-using `tools/build_overview.py`; they are not extracted from a manuscript.
+| Setting | Seed | Research run directory (under `RL_results/`) |
+| --- | --- | --- |
+| `su4_segment` | 17 | `coworker_fidelity_localtrunc_reproduction_20260907` |
+| `su4_segment` | 29, 43 | `coworker_projection_ablation_seed_sweep_20261009/localtrunc_seed<N>` |
+| `su4_segment` | 61, 73, 101 | `localtrunc_su4_cnot_seed_sweep_20261015/su4_seed<N>` |
+| `su4_global` | 17 | `coworker_projection_ablation_seed_sweep_20261009/direct_local6_seed17` |
+| `su4_global` | 29, 43, 61, 73, 101 | `six_seed_completion_20261119/global_seed<N>` |
+| `su4_fidelity` | 17 | `coworker_fidelity_only_reproduction_20260903` |
+| `su4_fidelity` | 29, 43, 61, 73, 101 | `six_seed_completion_20261119/fidelityonly_seed<N>` |
+| `cnot_segment` | 17 | `coworker_localtrunc_cnot_d5e6_nullguard_20260917` |
+| `cnot_segment` | 29, 43, 61, 89, 101 | `localtrunc_su4_cnot_seed_sweep_20261015/cnot_seed<N>` |
 
-No manuscript, submission template, historical figure versions, build logs,
-or machine-specific source paths are included.
+The exact source directory of every run and of its evaluation is recorded in
+`results/runs/<setting>/seed<N>/evaluation/summary.json`, and every source file
+with its hash in `results/manifest.json`.
+
+## Code changes relative to the research code
+
+- Only the model used in the paper is kept: the seven-segment, 27-control
+  exchange pulse with two Walsh modes, the exchange-compiled KAK reference, the
+  eight-stage TD3 calibration with accept/reject updates, and the three
+  observations. Earlier control models, observation modes, update modes and
+  single-qubit experiments are removed. Removed options are rejected with an
+  error instead of being ignored.
+- Modules are renamed so that names describe what they do:
+
+  | Research module | Here |
+  | --- | --- |
+  | `walsh_rl/fidelity_only_controls.py` | `walsh_rl/calibration_controls.py` |
+  | `walsh_rl/envs/fidelity_only_multi_agent_env.py` | `walsh_rl/envs/calibration_env.py` |
+  | `walsh_rl/training/fidelity_only_multi_agent.py` | `walsh_rl/training/staged_training.py` |
+  | `walsh_rl/training/fidelity_only_cycles.py` | `walsh_rl/training/inference_cycles.py` |
+  | `walsh_rl/training/fidelity_only_td3.py` | `walsh_rl/training/td3.py` |
+  | `scripts/prepare_fidelity_only_contexts.py` | `scripts/prepare_contexts.py` |
+  | `scripts/train_fidelity_only_stage.py` | `scripts/train_stage.py` |
+  | `scripts/evaluate_fidelity_only_cycles.py` | `scripts/evaluate_cycles.py` |
+  | `scripts/evaluate_fidelity_only_cycle_shard.py` | `scripts/evaluate_cycle_shard.py` |
+  | `scripts/prepare_binned_detuning_contexts.py` | `scripts/prepare_detuning_contexts.py` |
+  | `scripts/plot_paper_guide.py`, `paper_guide_data.py` | `scripts/make_paper_figures.py` |
+
+  Class and function names follow (`CalibrationEnv`, `STAGE_ORDER`,
+  `ContextDataset`, ...). Configuration keys and values are not renamed,
+  because they enter the environment signature stored in every released
+  policy: `fidelity_only_eight_agent`, `fidelity_only_training`, the
+  `residual_projection` values and `kak_exchange_basis_convention:
+  coworker_exchange_compiled` keep their research names.
+- Configurations are renamed after the setting (`su4_segment.yaml`, ...);
+  numerical values are unchanged. Two keys without effect (`horizon_end`,
+  `disable_analytic_reference`) are dropped.
+- The CUDA random-state fix of the research commit `5e587d3` is included.
+- A target override of the cycle evaluator, not used for any result, is removed.
+- New: pinned reference pulses (`--reference-file`, `factor_signs`), the policy
+  replay check, the figure script reading `results/`, the benchmark CLI that
+  takes explicit contexts, the pipeline wrapper, and the tests.
+- GRAPE and CRAB numerical kernels are separated from the cluster launchers.
+
+`tools/compare_upstream.py` confirms that the released simulator and
+calibration environment behave exactly like the research code
+([validation](validation.md)).
+
+## Overview figure
+
+The TikZ sources in `figures/method_overview/source/` were copied unchanged
+from the project's overview figure on 2026-11-20 and are built with
+`tools/build_overview.py`.

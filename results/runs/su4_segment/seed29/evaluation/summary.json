@@ -1,0 +1,42 @@
+{
+  "setting": "su4_segment",
+  "training_seed": 29,
+  "test_tasks": 2048,
+  "test_context_seeds": [
+    920000,
+    922047
+  ],
+  "inference_cycles": 10,
+  "pulse_evaluations_per_cycle": 56,
+  "kak_reference_mean_fidelity": 0.766964474172622,
+  "mean_fidelity_by_cycle": [
+    0.975716656361101,
+    0.9829533177972599,
+    0.9850225032727217,
+    0.9862433724365333,
+    0.9869300579706541,
+    0.9873764893826914,
+    0.9876786074564249,
+    0.9879883641172942,
+    0.9882214275136345,
+    0.988411293941742
+  ],
+  "policy_sha256": {
+    "alpha_0": "1d2ffc9778711a131440e8eb2bcaf5b4be73bf7aaf3f061fc5b5952912da466d",
+    "alpha_1": "e79ca6cd338bdaca9c247cc2a6289e2e741590c017483b4dfb33ef3156c29052",
+    "g_0": "ab368ce2c10035b1485bf02b36604e70cbf7d561b5e0c90778fc92222ac6bdbd",
+    "g_1": "04afae605daa9c72223e46a49cc136d45c69f51b4e14de6cf1b442fe6e622854",
+    "x_0": "ba165f3837e7086267c790c996f4cd56b64621630995a74cd05408267a1dc268",
+    "x_1": "1452db1c76c4ccb108bafc84d6195008874f4c04dc4242005f7d8463d242777b",
+    "y_0": "f67298e70fc7bf98cc29d61c05347b7f1a166bd6520496256ee7711846f7a626",
+    "y_1": "7f6cf289bcb5686accc6699707e7539304e82feff795b0e6e471e07987b8d0bb"
+  },
+  "cycle_one_replay_error": 2.3289929478309546e-06,
+  "consistency_check": "no ten-cycle summary was committed; cycles 1-5 agree with the separate five-cycle evaluation of the same policies to 1.1e-08",
+  "note": "The ten-cycle test evaluation of this run was computed on a GPU. Its cycle-one fidelities differ from the CPU-materialized training cache by up to 2.33e-06 for a few tasks; the research repository audited these tasks on CPU (paper_figures/data/segment_projection_cpu_replay_audit.json) and the paper uses the complete GPU evaluation recorded here.",
+  "source": {
+    "revision": "5e587d39dc39c8c72a9dda22559cd17892e73dd3",
+    "run": "RL_results/coworker_projection_ablation_seed_sweep_20261009/localtrunc_seed29",
+    "evaluation": "RL_results/coworker_projection_ablation_seed_sweep_20261009/localtrunc_seed29/cycles/eval2048_seed920000_cycles10_20261015"
+  }
+}

@@ -7,25 +7,24 @@ import argparse
 from dataclasses import asdict
 import json
 from pathlib import Path
-import sys
 
 
 from walsh_rl.config import dump_config, load_config  # noqa: E402
-from walsh_rl.envs.fidelity_only_multi_agent_env import (  # noqa: E402
-    FIDELITY_ONLY_STAGE_ORDER,
-    parse_fidelity_only_stage,
+from walsh_rl.envs.calibration_env import (  # noqa: E402
+    STAGE_ORDER,
+    parse_stage,
 )
-from walsh_rl.training.fidelity_only_multi_agent import (  # noqa: E402
-    FidelityOnlyTrainingConfig,
+from walsh_rl.training.staged_training import (  # noqa: E402
+    StageTrainingConfig,
     _training_signature,
-    train_fidelity_only_stage,
+    train_stage,
 )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True)
-    parser.add_argument("--active-stage", required=True, choices=FIDELITY_ONLY_STAGE_ORDER)
+    parser.add_argument("--active-stage", required=True, choices=STAGE_ORDER)
     parser.add_argument("--input-cache-dir", required=True)
     parser.add_argument("--run-dir", required=True)
     parser.add_argument("--smoke", action="store_true")
@@ -36,7 +35,7 @@ def main() -> None:
     training = dict(env_config.get("fidelity_only_training", {}))
     if args.device:
         training["device"] = args.device
-    spec = parse_fidelity_only_stage(args.active_stage)
+    spec = parse_stage(args.active_stage)
     training["buffer_size"] = int(
         training.get(
             "alpha_buffer_size" if spec.family == "alpha" else "proposal_buffer_size",
@@ -83,19 +82,19 @@ def main() -> None:
             "output_dir": str(Path(args.run_dir).resolve()),
         }
     )
-    config = FidelityOnlyTrainingConfig(**training)
+    config = StageTrainingConfig(**training)
     run_dir = Path(config.output_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
     saved_config = run_dir / "config.yaml"
     if saved_config.exists():
-        previous = FidelityOnlyTrainingConfig(**load_config(saved_config))
+        previous = StageTrainingConfig(**load_config(saved_config))
         if _training_signature(previous) != _training_signature(config):
             parser.error("Run directory has a different training configuration; use a new directory")
     dump_config(env_config, run_dir / "source_config.yaml")
     dump_config(asdict(config), run_dir / "config.yaml")
-    summary = train_fidelity_only_stage(config)
+    summary = train_stage(config)
     print(json.dumps(summary, indent=2), flush=True)
-    print(f"saved fidelity-only stage to {run_dir}", flush=True)
+    print(f"saved calibration stage to {run_dir}", flush=True)
 
 
 if __name__ == "__main__":

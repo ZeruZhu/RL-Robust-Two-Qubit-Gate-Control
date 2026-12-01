@@ -1,0 +1,4 @@
+method,reference,mean_infidelity,reference_mean_infidelity,relative_infidelity_reduction_percent,training_seed_count,reference_training_seed_count
+segment_projection,global_projection,0.010885014618930433,0.023549908752865334,53.7789520411367,6,6
+segment_projection,fidelity_only,0.010885014618930433,0.03157701318492945,65.52867570095118,6,6
+global_projection,fidelity_only,0.023549908752865334,0.03157701318492945,25.42072103227026,6,6

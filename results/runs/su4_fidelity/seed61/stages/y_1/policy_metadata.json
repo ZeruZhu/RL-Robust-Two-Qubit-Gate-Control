@@ -1,0 +1,25 @@
+{
+  "stage_key": "y_1",
+  "episode": 15000,
+  "summary": {
+    "active_stage": "y_1",
+    "eval_episodes": 256,
+    "observation_dim": 132,
+    "action_dim": 8,
+    "analytic_average_gate_fidelity": 0.7545890440235692,
+    "analytic_average_gate_fidelity_std": 0.17332232718310825,
+    "incoming_average_gate_fidelity": 0.9171887570801125,
+    "incoming_average_gate_fidelity_std": 0.09752577031397527,
+    "final_average_gate_fidelity": 0.9211022259691324,
+    "final_average_gate_fidelity_std": 0.09621875396582723,
+    "final_log10_infidelity": 1.102935249512357,
+    "mean_improvement_over_incoming": 0.003913468889019935,
+    "win_rate_over_incoming": 0.9609375,
+    "acceptance_rate": 0.69140625,
+    "gamma_clip_rate": 0.03125,
+    "g_nominal_exceedance_rate": 0.022786458333333332,
+    "observation_out_of_range_rate": 0.007930871212121212,
+    "monotonicity_violations": 0,
+    "pulse_evaluations": 1024
+  }
+}

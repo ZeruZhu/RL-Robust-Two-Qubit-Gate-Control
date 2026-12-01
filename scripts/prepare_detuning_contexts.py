@@ -3,13 +3,12 @@
 import argparse
 import json
 from pathlib import Path
-import sys
 import numpy as np
 
 from walsh_rl.config import load_config
 from walsh_rl.envs.two_qubit_env import TwoQubitWalshEnv
 from walsh_rl.noise import NoiseSample
-from walsh_rl.training.fidelity_only_multi_agent import (
+from walsh_rl.training.staged_training import (
     _environment_signature, save_context_cache,
 )
 

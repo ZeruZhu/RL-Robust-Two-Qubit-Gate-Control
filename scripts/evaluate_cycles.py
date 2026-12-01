@@ -1,18 +1,17 @@
 #!/usr/bin/env python
-"""Evaluate a frozen fidelity-only eight-policy bundle for repeated cycles."""
+"""Evaluate a frozen eight-policy calibration bundle for repeated inference cycles."""
 
 from __future__ import annotations
 
 import argparse
 import json
 from pathlib import Path
-import sys
 
 
-from walsh_rl.training.fidelity_only_cycles import (  # noqa: E402
-    evaluate_fidelity_only_cycles,
+from walsh_rl.training.inference_cycles import (  # noqa: E402
+    evaluate_cycles,
 )
-from walsh_rl.envs.fidelity_only_multi_agent_env import FIDELITY_ONLY_STAGE_ORDER
+from walsh_rl.envs.calibration_env import STAGE_ORDER
 
 
 def main() -> None:
@@ -27,9 +26,9 @@ def main() -> None:
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--sample-limit", type=int, default=None)
     args = parser.parse_args()
-    stage_dirs = ([str(args.stage_root/key) for key in FIDELITY_ONLY_STAGE_ORDER]
+    stage_dirs = ([str(args.stage_root/key) for key in STAGE_ORDER]
                   if args.stage_root else args.stage_run_dir)
-    summary = evaluate_fidelity_only_cycles(
+    summary = evaluate_cycles(
         base_cache_dir=args.base_cache_dir,
         final_cache_dir=args.final_cache_dir,
         stage_run_dirs=stage_dirs,
@@ -39,7 +38,7 @@ def main() -> None:
         sample_limit=args.sample_limit,
     )
     print(json.dumps(summary, indent=2), flush=True)
-    print(f"saved fidelity-only cycle evaluation to {args.output_dir}", flush=True)
+    print(f"saved calibration cycle evaluation to {args.output_dir}", flush=True)
 
 
 if __name__ == "__main__":

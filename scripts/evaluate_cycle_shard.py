@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Evaluate one resumable shard of frozen fidelity-only policy cycles."""
+"""Evaluate one resumable shard of frozen-policy inference cycles."""
 
 from __future__ import annotations
 
@@ -10,25 +10,23 @@ import json
 import multiprocessing as mp
 import os
 from pathlib import Path
-import sys
 
 import numpy as np
 
 
-from walsh_rl.envs.fidelity_only_multi_agent_env import (  # noqa: E402
-    FIDELITY_ONLY_STAGE_ORDER,
-    FidelityOnlyEightAgentEnv,
+from walsh_rl.envs.calibration_env import (  # noqa: E402
+    STAGE_ORDER,
+    CalibrationEnv,
 )
 from walsh_rl.envs.two_qubit_env import (  # noqa: E402
     LOCAL_PROJECTION_NULL_RTOL,
 )
-from walsh_rl.training.fidelity_only_cycles import (  # noqa: E402
+from walsh_rl.training.inference_cycles import (  # noqa: E402
     _run_sample,
-    fidelity_only_evaluation_config,
-    load_fidelity_only_bundle,
+    load_policy_bundle,
 )
-from walsh_rl.training.fidelity_only_multi_agent import (  # noqa: E402
-    FidelityOnlyContextDataset,
+from walsh_rl.training.staged_training import (  # noqa: E402
+    ContextDataset,
     _environment_signature,
 )
 from walsh_rl.training.logging import save_json  # noqa: E402
@@ -61,7 +59,7 @@ def _pack(rows: list[dict[str, np.ndarray]], num_cycles: int) -> dict[str, np.nd
             "raw_cycle_average_gate_fidelities": np.empty((0, num_cycles)),
             "retained_cycle_average_gate_fidelities": np.empty((0, num_cycles)),
             "stage_average_gate_fidelities": np.empty(
-                (0, num_cycles, len(FIDELITY_ONLY_STAGE_ORDER))
+                (0, num_cycles, len(STAGE_ORDER))
             ),
             "cycle_pulse_counts": np.empty((0, num_cycles), dtype=np.int64),
             "best_visited_average_gate_fidelities": np.empty(0, dtype=float),
@@ -104,18 +102,16 @@ def _initialize_worker(
     stage_run_dirs: list[str],
     device: str,
     num_cycles: int,
-    target_gate: str | None,
     use_cached_noise: bool = False,
 ) -> None:
     global _WORKER_STATE
-    env_config, policies = load_fidelity_only_bundle(stage_run_dirs, device=device)
-    env_config = fidelity_only_evaluation_config(env_config, target_gate=target_gate)
+    env_config, policies = load_policy_bundle(stage_run_dirs, device=device)
     _WORKER_STATE = {
-        "base": FidelityOnlyContextDataset(base_cache_dir, "test"),
+        "base": ContextDataset(base_cache_dir, "test"),
         "policies": policies,
         "envs": {
-            key: FidelityOnlyEightAgentEnv(env_config, active_stage=key, use_cached_noise=use_cached_noise)
-            for key in FIDELITY_ONLY_STAGE_ORDER
+            key: CalibrationEnv(env_config, active_stage=key, use_cached_noise=use_cached_noise)
+            for key in STAGE_ORDER
         },
         "num_cycles": int(num_cycles),
     }
@@ -181,16 +177,14 @@ def main() -> None:
     parser.add_argument("--use-cached-noise", action="store_true", help="Use cached detunings, retaining target and exact noise-rate replay checks")
     parser.add_argument("--checkpoint-every", type=int, default=10)
     parser.add_argument("--workers", type=int, default=1)
-    parser.add_argument("--target-gate", help="Explicit fixed-target transfer; leaves checkpoints unchanged")
     args = parser.parse_args()
     if args.stage_root:
-        args.stage_run_dir = [str(args.stage_root/key) for key in FIDELITY_ONLY_STAGE_ORDER]
+        args.stage_run_dir = [str(args.stage_root/key) for key in STAGE_ORDER]
 
-    source_config, policies = load_fidelity_only_bundle(
+    env_config, policies = load_policy_bundle(
         args.stage_run_dir, device=args.device
     )
-    env_config = fidelity_only_evaluation_config(source_config, target_gate=args.target_gate)
-    base = FidelityOnlyContextDataset(args.base_cache_dir, "test")
+    base = ContextDataset(args.base_cache_dir, "test")
     if _environment_signature(base.env_config) != _environment_signature(env_config):
         raise ValueError("cycle base cache environment mismatch")
     if base.metadata.get("stage_provenance") != "analytic":
@@ -209,9 +203,7 @@ def main() -> None:
     seeds = np.asarray(base.arrays["seeds"][start:stop], dtype=np.int64)
     request = {
         "version": 2,
-        "source_environment_signature": _environment_signature(source_config),
         "environment_signature": _environment_signature(env_config),
-        "target_gate_override": args.target_gate,
         "use_cached_noise": args.use_cached_noise,
         "local_projection_null_rtol": LOCAL_PROJECTION_NULL_RTOL,
         "base_cache_dir": str(Path(args.base_cache_dir).resolve()),
@@ -245,8 +237,8 @@ def main() -> None:
     pending_indices = range(start + len(rows), stop)
     if int(args.workers) == 1:
         envs = {
-            key: FidelityOnlyEightAgentEnv(env_config, active_stage=key, use_cached_noise=args.use_cached_noise)
-            for key in FIDELITY_ONLY_STAGE_ORDER
+            key: CalibrationEnv(env_config, active_stage=key, use_cached_noise=args.use_cached_noise)
+            for key in STAGE_ORDER
         }
         try:
             results = (
@@ -275,7 +267,6 @@ def main() -> None:
                 [str(Path(path).resolve()) for path in args.stage_run_dir],
                 args.device,
                 int(args.num_cycles),
-                args.target_gate,
                 args.use_cached_noise,
             ),
         ) as executor:

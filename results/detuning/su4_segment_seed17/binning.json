@@ -1,0 +1,14 @@
+{
+  "num_bins": 40,
+  "tasks_per_bin": 400,
+  "width_rad_s": 500000.0,
+  "detuning_std": 5000000.0,
+  "seed_start": 940000,
+  "seed_stop": 955999,
+  "rng": "default_rng(SeedSequence([seed, 20261014]))",
+  "draw_order": [
+    "two uniform magnitudes",
+    "two independent signs"
+  ],
+  "intervals": "left-closed, right-open"
+}

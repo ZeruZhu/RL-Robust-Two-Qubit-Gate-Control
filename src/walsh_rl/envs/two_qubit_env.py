@@ -1,7 +1,7 @@
 """Seven-segment simulator for the released calibration method.
 
 This backend evaluates complete physical pulses. The actor observation and
-accept/reject protocol belong to FidelityOnlyEightAgentEnv, not this backend.
+accept/reject protocol belong to CalibrationEnv, not this backend.
 """
 from __future__ import annotations
 

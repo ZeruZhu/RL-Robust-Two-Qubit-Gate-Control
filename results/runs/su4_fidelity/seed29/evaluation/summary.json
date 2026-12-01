@@ -1,0 +1,42 @@
+{
+  "setting": "su4_fidelity",
+  "training_seed": 29,
+  "test_tasks": 2048,
+  "test_context_seeds": [
+    920000,
+    922047
+  ],
+  "inference_cycles": 10,
+  "pulse_evaluations_per_cycle": 56,
+  "kak_reference_mean_fidelity": 0.766964474172622,
+  "mean_fidelity_by_cycle": [
+    0.9272176346699075,
+    0.9483107245256795,
+    0.9568919931380735,
+    0.9612329862175291,
+    0.9635454382638983,
+    0.9648893245258457,
+    0.9658670271848722,
+    0.9665467750498731,
+    0.9670531239580901,
+    0.9674675519529964
+  ],
+  "policy_sha256": {
+    "alpha_0": "90c3327f5f171fc0b5dce14993a05b52fde631df2f0edef455093a6175ccb4f2",
+    "alpha_1": "552240e90789225853c87940c3987961c7590ce383dd394ba09084d0721a0c6a",
+    "g_0": "770212684ab9b6363216ab219391adf8d065bd3aa5a50ab2683747c14d3d3108",
+    "g_1": "76242824159910b8c06aa5f77b28754aee41f56f8e78e5b198b2b567e298b26a",
+    "x_0": "f057ee07d9b8a2f34802687776b1d738f23f3146ac6ac03b37a036f2ef416ccc",
+    "x_1": "6f2f3e005bb664f402cf5dbe83a99c70d41c2657aed6c3fd203bb2d2485aed2f",
+    "y_0": "d5d578b99a426eeeaca8b9c1ff8c7655e74a006c88ce4c299cf32ce24a1fa98d",
+    "y_1": "b5414b2bf75f1e09d8dc8726132afc10274f38d27a0ff9798cb93735ce4e4a07"
+  },
+  "cycle_one_replay_error": 0.0,
+  "consistency_check": "cycle means equal (1e-12) to the recorded ten-cycle summary",
+  "note": null,
+  "source": {
+    "revision": "5e587d39dc39c8c72a9dda22559cd17892e73dd3",
+    "run": "RL_results/six_seed_completion_20261119/fidelityonly_seed29",
+    "evaluation": "RL_results/six_seed_completion_20261119/fidelityonly_seed29/cycles/eval2048_seed920000_cycles10"
+  }
+}

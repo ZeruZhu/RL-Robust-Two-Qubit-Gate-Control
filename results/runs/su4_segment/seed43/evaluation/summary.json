@@ -1,0 +1,42 @@
+{
+  "setting": "su4_segment",
+  "training_seed": 43,
+  "test_tasks": 2048,
+  "test_context_seeds": [
+    920000,
+    922047
+  ],
+  "inference_cycles": 10,
+  "pulse_evaluations_per_cycle": 56,
+  "kak_reference_mean_fidelity": 0.766964474172622,
+  "mean_fidelity_by_cycle": [
+    0.9753879410672149,
+    0.9830680577357378,
+    0.9852288701073594,
+    0.9867819395728163,
+    0.9874771360202473,
+    0.9880317425833949,
+    0.9883693353802901,
+    0.988653889979329,
+    0.9888697193470007,
+    0.9890692147535215
+  ],
+  "policy_sha256": {
+    "alpha_0": "b33387e3de50daaddd2c4ae01916489aec4920e234d188a21b26fe7da54cc166",
+    "alpha_1": "1f8a459a1a90ee211c7c74822ca6b510dc82007ac6577b78efc24619d394362f",
+    "g_0": "0ac5021a9aebec27044d2dabf25f54c415b25396159d33e9d75d3b0ef49d7ad3",
+    "g_1": "114a758d1554e14cd4fc800e018d3f265c1e61a236765bde425efe327f201c7d",
+    "x_0": "a06411a7999800982e05a3c17a456403786eca51e6a47c875a47c2d7a20d3007",
+    "x_1": "429f38d29c1601eac8ad595ff7f8a96255f7193a4acaa9179dd8a187f6890ef5",
+    "y_0": "a58219bf2cb12d2d64f5c713067ce5a9340c5892157d550312e12a3881fe39ed",
+    "y_1": "a7185566bc3cbb972dee394cbaf49115d100d51fc4b027d759efe9f0023273e1"
+  },
+  "cycle_one_replay_error": 0.00011447914037387985,
+  "consistency_check": "no ten-cycle summary was committed; cycles 1-5 agree with the separate five-cycle evaluation of the same policies to 4.2e-07",
+  "note": "The ten-cycle test evaluation of this run was computed on a GPU. Its cycle-one fidelities differ from the CPU-materialized training cache by up to 1.14e-04 for a few tasks; the research repository audited these tasks on CPU (paper_figures/data/segment_projection_cpu_replay_audit.json) and the paper uses the complete GPU evaluation recorded here.",
+  "source": {
+    "revision": "5e587d39dc39c8c72a9dda22559cd17892e73dd3",
+    "run": "RL_results/coworker_projection_ablation_seed_sweep_20261009/localtrunc_seed43",
+    "evaluation": "RL_results/coworker_projection_ablation_seed_sweep_20261009/localtrunc_seed43/cycles/eval2048_seed920000_cycles10_20261015"
+  }
+}

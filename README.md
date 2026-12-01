@@ -1,122 +1,112 @@
 # RL for Robust Two-Qubit Gate Control
 
-Reinforcement learning for feedback-driven calibration of two-qubit gates.
-The controller calibrates a target-dependent KAK reference pulse by adjusting
-Walsh coefficients, accepting only proposals that improve gate fidelity.
-During inference, the trained policies are reused over multiple calibration
-cycles without updating their network parameters.
+Code, trained policies and per-task results for the paper on reinforcement
+learning (RL) calibration of two-qubit gates. The controller starts from a
+target-dependent KAK reference pulse and adjusts its Walsh coefficients. A
+proposal is kept only when it raises the gate fidelity. At inference time the
+eight trained policies are applied for several calibration cycles without any
+further training.
 
 [![Overview of reference-pulse construction, TD3 calibration, policy cycles, and segment-projection feedback](figures/method_overview/method_overview.png)](figures/method_overview/method_overview.pdf)
 
-**Method overview.** (a) One calibration proposal and the training-only TD3
-updates. (b) Eight policies form one inference cycle. (c) Two Walsh modes
-parameterize the controls in a seven-segment, 210 ns pulse. (d) Reference-derived
-directions relate the final channel residual to individual segments. The
-diagram illustrates segment-projection feedback; fidelity-only and global
-projection are observation ablations. The experiments use simulated channel
-feedback, not a demonstrated hardware measurement protocol.
+**Method overview (Fig. 1).** (a) One calibration proposal and the training-only
+TD3 updates. (b) Eight policies form one inference cycle. (c) Two Walsh modes
+parameterize the controls of a seven-segment, 210 ns pulse. (d) Directions
+derived from the reference pulse relate the final channel residual to the
+individual segments (segment projection). Fidelity-only and global projection
+are the observation ablations. All results are numerical simulations.
 
-## Included Methods
+## What is in this repository
 
-- Seven-segment KAK reference pulses and Walsh control parameterization.
-- TD3 calibration with accept/reject updates and multiple-cycle inference.
-- Segment-projection feedback, with fidelity-only and global-projection ablations.
-- Haar-random SU(4) targets, target-specific CNOT training, and detuning studies.
-- KAK, GRAPE, and CRAB comparisons.
-- Context generation and portable training, evaluation, and benchmark scripts.
+| Path | Content |
+| --- | --- |
+| `src/walsh_rl/` | Simulator, KAK reference pulses, calibration environment, staged TD3, inference cycles, GRAPE and CRAB |
+| `configs/` | One configuration per experiment setting, benchmark settings, figure style |
+| `scripts/` | Context generation, training, inference, benchmarks, policy replay check, paper figures |
+| `results/` | The paper's 24 training runs (validation curves, per-task test fidelities; policies of training seed 17), the detuning study and the GRAPE/CRAB results |
+| `figures/` | Fig. 1 sources; `figures/paper/data/` holds the numbers behind Figs. 2-7 and Table 1 |
+| `tools/` | Maintainer tools: import from the research repository, reference reconstruction, parity check, Fig. 1 build |
+| `tests/` | Unit tests and consistency checks of the released results |
+| `docs/` | [Reproduction](docs/reproduction.md), [results layout](docs/results.md), [validation](docs/validation.md), [provenance](docs/provenance.md), [reproduction gaps](docs/reproduction_gaps.md) |
 
-Only methods used in the reported experiments will be included. Discarded
-approaches, unrelated experiments, and historical run directories are outside
-the scope of this repository. Single-qubit matrix operations remain where
-needed to construct the local parts of a two-qubit gate.
+## Experiment settings
 
-## Quick Start
+Every setting has the same directory structure in `results/runs/<setting>/seed<N>/`.
+The settings differ only in the target and in the observation given to the policies.
 
-Python 3.11 or newer is required. Create and activate a virtual environment,
-then install the package and test dependencies:
+| Setting | Target | Observation | Training seeds | Used in |
+| --- | --- | --- | --- | --- |
+| `su4_segment` | Haar-random SU(4) | segment projection | 17, 29, 43, 61, 73, 101 | Figs. 2, 3, 5, 6, 7; Table 1 |
+| `su4_global` | Haar-random SU(4) | global projection | 17, 29, 43, 61, 73, 101 | Fig. 5 |
+| `su4_fidelity` | Haar-random SU(4) | fidelity-only | 17, 29, 43, 61, 73, 101 | Fig. 5 |
+| `cnot_segment` | CNOT | segment projection | 17, 29, 43, 61, 89, 101 | Figs. 4, 6; Table 1 |
+
+The configuration files `configs/<setting>.yaml` are the exact settings used to
+train these runs. Some keys keep their historical names (`fidelity_only_eight_agent`,
+`fidelity_only_training`) because they are part of the signature stored in every
+policy file. The observation is selected by `residual_projection`: `none` is
+fidelity-only, `local_pauli` is global projection and `local_truncated_stage`
+is segment projection. The policies never see the noise realization.
+
+## Install
+
+Python 3.11 or newer.
 
 ```sh
-python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-# Linux/macOS: source .venv/bin/activate
-python -m pip install -c requirements-tested.txt -e ".[train,test]"
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
+python -m pip install -e ".[train,plot,test]"
 python -m pytest -q
 ```
 
-Run a small CPU check of context generation, all eight training stages, and
-two frozen-policy inference cycles:
+## Reproduce the paper
+
+There are three levels, from minutes to cluster time.
+
+**1. Figures and numbers from the released results** (seconds, no PyTorch):
+
+```sh
+python scripts/make_paper_figures.py
+```
+
+This draws Figs. 2-7 into `figures/paper/` and writes every plotted number,
+Table 1 and `paper_numbers.json` into `figures/paper/data/`.
+
+**2. Re-run the released policies on the paper's test tasks** (about 6 s per task
+per CPU core for ten cycles):
+
+```sh
+python scripts/prepare_contexts.py --config configs/su4_segment.yaml --split test \
+    --reference-file results/contexts/su4_test_references.npz --output-dir work/contexts/su4_segment
+python scripts/check_released_policies.py --run results/runs/su4_segment/seed17 \
+    --contexts work/contexts/su4_segment --tasks 32 --workers 4
+```
+
+The script compares every cycle with the stored per-task fidelities. Policies
+are included for training seed 17 of each setting (32 files); the other runs
+are listed with their policy hashes in `results/manifest.json`
+([results layout](docs/results.md#policy-files)). The
+`--reference-file` option matters for the random-SU(4) settings; see
+[reproduction gaps](docs/reproduction_gaps.md#g1-kak-reference-sign-depends-on-the-numerical-environment).
+
+**3. Train from scratch** (eight stages of 20,000 episodes each, per run):
+
+```sh
+python scripts/run_pipeline.py --config configs/su4_segment.yaml --run-dir outputs/su4_segment_seed17 --seed 17 --cycles 10
+```
+
+A small end-to-end check of the same pipeline runs in a few minutes:
 
 ```sh
 python scripts/run_pipeline.py --config configs/su4_segment.yaml --run-dir outputs/smoke --cycles 2 --smoke
 ```
 
-This uses tiny networks and datasets. It checks the workflow; it does **not**
-reproduce the reported scientific results. Outputs are excluded from Git.
-The default configuration without `--smoke` is a full training run and is
-substantially more expensive.
+[docs/reproduction.md](docs/reproduction.md) has the detuning study, GRAPE, CRAB
+and all options.
 
-See [reproduction instructions](docs/reproduction.md) for full training,
-checkpoint evaluation, the detuning study, and benchmark commands.
+## Status
 
-## Configurations
-
-| Configuration | Target | Feedback |
-| --- | --- | --- |
-| `configs/su4_segment.yaml` | Haar-random SU(4) | Fidelity, six global projections, and segment features |
-| `configs/cnot_segment.yaml` | Fixed CNOT | Fidelity, six global projections, and segment features |
-| `configs/su4_fidelity.yaml` | Haar-random SU(4) | Fidelity without projection features |
-| `configs/su4_global.yaml` | Haar-random SU(4) | Fidelity and six global projections |
-
-All policies also receive the prescribed reference/control information and
-proposal history. "Fidelity-only" refers to the error feedback, not to the
-entire observation being a single scalar. Noise realizations are not supplied
-as actor inputs. Simulator states used internally for propagation or feedback
-are distinct from actor observations.
-
-## Artifact Status
-
-The numerical methods, tests, portable scripts, and Figure 1 sources are
-included. The extracted calibration code has been compared against its source
-revision, and a small training-to-inference run has passed. See
-[validation](docs/validation.md) for scope and limitations.
-
-The trained policies used for the reported results, exact evaluation inputs,
-and numerical figure/table package are still awaiting release selection.
-Figure 1 can be rebuilt now; the other figures cannot yet be regenerated from
-this repository. Missing materials and decisions are listed in
-[open items](docs/open_items.md). The manuscript and submission materials are
-intentionally not included.
-
-## Layout
-
-```text
-configs/      Experiment and benchmark settings
-src/walsh_rl/ Simulation, reference pulses, calibration, TD3, and benchmarks
-scripts/      Context generation, training, inference, and benchmark entry points
-tests/        Numerical and calibration checks
-figures/      Overview diagram and editable sources
-tools/        Figure build and source-parity checks
-docs/         Reproduction, provenance, validation, and missing materials
-```
-
-## Rebuild the Overview Figure
-
-Install Python 3, a LaTeX distribution providing `pdflatex`, and Poppler
-providing `pdftoppm`. The LaTeX source uses `standalone`, `amsmath`, `amssymb`,
-`newtxtext`, `newtxmath`, and TikZ. Then run from the repository root:
-
-```sh
-python tools/build_overview.py
-```
-
-The command rebuilds the linked PDF and PNG preview. It does not require the
-simulation environment. See the [figure documentation](figures/method_overview/README.md)
-for source organization and rendering options.
-
-## Provenance and Release Information
-
-The selected research-code revision and extraction changes are recorded in
-[provenance](docs/provenance.md) and the [source manifest](docs/source_manifest.json).
-Licensing, contributor attribution, and citation metadata must be confirmed
-by the authors before public release. No license grant is implied by the
-temporary absence of a license file.
+The released code matches the research code step by step, the released policies
+reproduce the stored per-task results, and the figure data match the data behind
+the paper's figures. What could not be reproduced exactly, and why, is listed in
+[docs/reproduction_gaps.md](docs/reproduction_gaps.md). Licensing and citation
+metadata still have to be added by the authors.

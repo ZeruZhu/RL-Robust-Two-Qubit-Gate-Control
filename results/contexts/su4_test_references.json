@@ -1,0 +1,11 @@
+{
+  "description": "KAK reference pulses of the random-SU(4) test split, rebuilt so that every task reproduces the paper's stored KAK fidelity. factor_signs records the sign applied to (right_1, right_2, left_1, left_2) relative to the decomposition computed in the environment that ran this tool; the coefficients themselves are absolute.",
+  "stored_fidelities": "results/runs/su4_segment/seed17/evaluation/test_fidelity_by_cycle.csv",
+  "config": "configs/su4_segment.yaml",
+  "tasks": 2048,
+  "tasks_with_changed_signs": 321,
+  "max_abs_kak_fidelity_error": 5.10702591327572e-15,
+  "tolerance": 1e-09,
+  "numpy": "2.5.3",
+  "sha256": "2fa3e66189e8fecf888d94759f2ebb7a461c6279c6b72a5f23d782e94b9939ed"
+}

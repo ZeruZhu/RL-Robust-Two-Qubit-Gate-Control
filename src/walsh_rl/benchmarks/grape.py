@@ -7,7 +7,7 @@ import scipy.linalg as la
 from .. import quantum_ops as qops
 from ..controls import TwoQubitControlBounds
 from ..noise import NoiseSample, two_qubit_jump_ops
-from ..fidelity_only_controls import KAK_EXCHANGE_ALPHA_INDICES as ALPHA, KAK_EXCHANGE_EXCHANGE_INDICES as EXCHANGE, LOCAL_GAMMA_INDICES as GAMMA, LOCAL_PHASE_INDICES as PHASE
+from ..calibration_controls import KAK_EXCHANGE_ALPHA_INDICES as ALPHA, KAK_EXCHANGE_EXCHANGE_INDICES as EXCHANGE, LOCAL_GAMMA_INDICES as GAMMA, LOCAL_PHASE_INDICES as PHASE
 SEGMENTS = ("sq1", "tq1", "sq2", "tq2", "sq3", "tq3", "sq4")
 CONTROL_NAMES = ("alpha_1", "x_1", "y_1", "alpha_2", "x_2", "y_2", "g_xx_yy")
 H_CONTROLS = np.array([

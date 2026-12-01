@@ -1,0 +1,25 @@
+{
+  "stage_key": "alpha_1",
+  "episode": 20000,
+  "summary": {
+    "active_stage": "alpha_1",
+    "eval_episodes": 256,
+    "observation_dim": 140,
+    "action_dim": 8,
+    "analytic_average_gate_fidelity": 0.762488737408958,
+    "analytic_average_gate_fidelity_std": 0.18226386754123616,
+    "incoming_average_gate_fidelity": 0.9868559427589969,
+    "incoming_average_gate_fidelity_std": 0.009194422832250092,
+    "final_average_gate_fidelity": 0.9900294087320246,
+    "final_average_gate_fidelity_std": 0.004952055942717895,
+    "final_log10_infidelity": 2.0012790867430006,
+    "mean_improvement_over_incoming": 0.0031734659730277316,
+    "win_rate_over_incoming": 1.0,
+    "acceptance_rate": 0.84033203125,
+    "gamma_clip_rate": 0.0,
+    "g_nominal_exceedance_rate": 0.0,
+    "observation_out_of_range_rate": 0.0071986607142857165,
+    "monotonicity_violations": 0,
+    "pulse_evaluations": 4096
+  }
+}

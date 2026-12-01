@@ -1,0 +1,267 @@
+{
+  "description": "Policy replay with scripts/check_released_policies.py (ten cycles, CPU). Errors are absolute fidelity differences from the stored per-task values; the largest over the KAK reference and all stored cycles.",
+  "environment": "Linux x86-64, Python 3.13, NumPy 2.5.3, SciPy 1.18.1, PyTorch 2.15 CPU",
+  "runs": {
+    "cnot_segment/seed101": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 3.6328473562718955e-10,
+      "worst_task": 921501,
+      "tasks_above_1e_5": {}
+    },
+    "cnot_segment/seed17": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 1.8813894886449134e-10,
+      "worst_task": 920546,
+      "tasks_above_1e_5": {}
+    },
+    "cnot_segment/seed29": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 5.952878190385036e-10,
+      "worst_task": 920546,
+      "tasks_above_1e_5": {}
+    },
+    "cnot_segment/seed43": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 3.055614650193661e-10,
+      "worst_task": 920955,
+      "tasks_above_1e_5": {}
+    },
+    "cnot_segment/seed61": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 6.901658133884325e-10,
+      "worst_task": 920955,
+      "tasks_above_1e_5": {}
+    },
+    "cnot_segment/seed89": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 6.643200434197638e-10,
+      "worst_task": 920546,
+      "tasks_above_1e_5": {}
+    },
+    "su4_fidelity/seed101": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 1.9658443128900416e-07,
+      "worst_task": 920955,
+      "tasks_above_1e_5": {}
+    },
+    "su4_fidelity/seed17": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 6.029399751694697e-07,
+      "worst_task": 921365,
+      "tasks_above_1e_5": {}
+    },
+    "su4_fidelity/seed29": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 2.6479518016042647e-06,
+      "worst_task": 920682,
+      "tasks_above_1e_5": {}
+    },
+    "su4_fidelity/seed43": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 1.3226225659135338e-07,
+      "worst_task": 921911,
+      "tasks_above_1e_5": {}
+    },
+    "su4_fidelity/seed61": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 2.0091273278399768e-07,
+      "worst_task": 921365,
+      "tasks_above_1e_5": {}
+    },
+    "su4_fidelity/seed73": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 1.9456686695118464e-07,
+      "worst_task": 920682,
+      "tasks_above_1e_5": {}
+    },
+    "su4_global/seed101": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 1.7659970819039472e-07,
+      "worst_task": 920000,
+      "tasks_above_1e_5": {}
+    },
+    "su4_global/seed17": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 1.8208372054573374e-07,
+      "worst_task": 920955,
+      "tasks_above_1e_5": {}
+    },
+    "su4_global/seed29": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 3.894315661057135e-07,
+      "worst_task": 921911,
+      "tasks_above_1e_5": {}
+    },
+    "su4_global/seed43": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 9.608553267481668e-07,
+      "worst_task": 920000,
+      "tasks_above_1e_5": {}
+    },
+    "su4_global/seed61": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 9.209432274559504e-07,
+      "worst_task": 921911,
+      "tasks_above_1e_5": {}
+    },
+    "su4_global/seed73": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 6.259232651073532e-07,
+      "worst_task": 920136,
+      "tasks_above_1e_5": {}
+    },
+    "su4_segment/seed101": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 15,
+      "max_error": 0.0007082035464882619,
+      "worst_task": 920955,
+      "tasks_above_1e_5": {
+        "920955": 0.0007082035464882619
+      }
+    },
+    "su4_segment/seed17": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 1.1130118124924593e-06,
+      "worst_task": 921365,
+      "tasks_above_1e_5": {}
+    },
+    "su4_segment/seed29": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 3.813929078555489e-06,
+      "worst_task": 920000,
+      "tasks_above_1e_5": {}
+    },
+    "su4_segment/seed43": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 2.087026085284549e-08,
+      "worst_task": 920955,
+      "tasks_above_1e_5": {}
+    },
+    "su4_segment/seed61": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 4.269298048420467e-08,
+      "worst_task": 920955,
+      "tasks_above_1e_5": {}
+    },
+    "su4_segment/seed73": {
+      "tasks_checked": 16,
+      "tasks_within_1e_5": 16,
+      "max_error": 6.138515440401449e-08,
+      "worst_task": 920000,
+      "tasks_above_1e_5": {}
+    }
+  },
+  "full_test_set": {
+    "run": "runs/su4_segment/seed17",
+    "expected": "runs/su4_segment/seed17/evaluation/test_fidelity_by_cycle.csv",
+    "tasks_checked": 2048,
+    "tasks_within_1e_5": 2040,
+    "max_error": 0.0062823499559313545,
+    "tasks_above_1e_5": {
+      "920290": 3.624981220240464e-05,
+      "920490": 0.0001882473372118998,
+      "920645": 0.00030219378523133056,
+      "920666": 0.0062823499559313545,
+      "920706": 0.00023131287904143427,
+      "921101": 0.0017418997275608916,
+      "921687": 0.00011919111167346674,
+      "921739": 0.004036101978952877
+    }
+  },
+  "detuning_sample": {
+    "run": "runs/su4_segment/seed17",
+    "expected": "detuning/su4_segment_seed17/test_fidelity_by_bin.csv",
+    "tasks_checked": 40,
+    "tasks_within_1e_5": 28,
+    "max_error": 0.38734912775037744,
+    "tasks_above_1e_5": {
+      "941231": 0.0005020369514493472,
+      "942872": 0.00018787606645920274,
+      "944923": 0.0011286360028056608,
+      "947794": 0.160950091759397,
+      "949025": 0.012571824100032436,
+      "950256": 1.7024953067212856e-05,
+      "951486": 0.004651776398874152,
+      "953127": 0.38734912775037744,
+      "953538": 0.2510725073862067,
+      "954768": 0.07628599339000441,
+      "955589": 0.25698470985715627,
+      "955999": 0.17374080000234682
+    },
+    "sign_search": {
+      "description": "For the 12 sampled detuning tasks that did not match, all 16 KAK factor-sign patterns were replayed for ten cycles; best pattern and its error against the stored cycle-10 fidelity.",
+      "tasks": {
+        "941231": {
+          "best_factor_signs": "(1, -1, -1, 1)",
+          "error_after_cycle_10": 2.28e-10
+        },
+        "942872": {
+          "best_factor_signs": "(1, 1, -1, 1)",
+          "error_after_cycle_10": 2.2e-10
+        },
+        "944923": {
+          "best_factor_signs": "(1, -1, 1, 1)",
+          "error_after_cycle_10": 5.99e-10
+        },
+        "947794": {
+          "best_factor_signs": "(-1, 1, 1, 1)",
+          "error_after_cycle_10": 1.89e-06
+        },
+        "949025": {
+          "best_factor_signs": "(1, -1, 1, -1)",
+          "error_after_cycle_10": 1.74e-08
+        },
+        "950256": {
+          "best_factor_signs": "(1, 1, 1, 1)",
+          "error_after_cycle_10": 1.7e-05
+        },
+        "951486": {
+          "best_factor_signs": "(1, -1, 1, 1)",
+          "error_after_cycle_10": 2.63e-09
+        },
+        "953127": {
+          "best_factor_signs": "(1, -1, 1, 1)",
+          "error_after_cycle_10": 2.75e-08
+        },
+        "953538": {
+          "best_factor_signs": "(1, 1, 1, -1)",
+          "error_after_cycle_10": 5e-08
+        },
+        "954768": {
+          "best_factor_signs": "(1, 1, -1, 1)",
+          "error_after_cycle_10": 4.83e-07
+        },
+        "955589": {
+          "best_factor_signs": "(-1, 1, 1, 1)",
+          "error_after_cycle_10": 8.34e-05
+        },
+        "955999": {
+          "best_factor_signs": "(1, 1, 1, -1)",
+          "error_after_cycle_10": 1.81e-07
+        }
+      }
+    }
+  }
+}

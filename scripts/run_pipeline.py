@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 from walsh_rl.config import dump_config, load_config
-from walsh_rl.envs.fidelity_only_multi_agent_env import FIDELITY_ONLY_STAGE_ORDER
+from walsh_rl.envs.calibration_env import STAGE_ORDER
 
 
 def main():
@@ -19,6 +19,9 @@ def main():
     parser.add_argument("--seed", type=int, help="Training seed, not the evaluation task seeds")
     parser.add_argument("--cycles", type=int, default=10)
     parser.add_argument("--smoke", action="store_true", help="Tiny networks and datasets; not a scientific result")
+    parser.add_argument("--reference-file", type=Path,
+                        help="Pinned KAK reference pulses for the test tasks, "
+                             "e.g. results/contexts/su4_test_references.npz")
     args = parser.parse_args()
     if args.cycles < 1:
         parser.error("--cycles must be positive")
@@ -48,10 +51,11 @@ def main():
 
     smoke = ["--smoke"] if args.smoke else []
     base = root / "contexts" / "base"
-    run("prepare_contexts.py", "--config", effective, "--output-dir", base, *smoke)
+    pinned = ["--reference-file", args.reference_file.resolve()] if args.reference_file else []
+    run("prepare_contexts.py", "--config", effective, "--output-dir", base, *smoke, *pinned)
     cache = base
     stages = []
-    for key in FIDELITY_ONLY_STAGE_ORDER:
+    for key in STAGE_ORDER:
         stage = root / "stages" / key
         run("train_stage.py", "--config", effective, "--active-stage", key,
             "--input-cache-dir", cache, "--run-dir", stage, "--device", args.device, *smoke)

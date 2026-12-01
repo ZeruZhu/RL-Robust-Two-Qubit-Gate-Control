@@ -19,6 +19,12 @@ Thumbs.db
 /checkpoints/
 /tmp/
 /build/
+/work/
+
+# Rendered paper figures depend on the installed font; their data in figures/paper/data/ is tracked.
+/figures/paper/*.pdf
+/figures/paper/*.png
+/figures/paper/*.svg
 *.aux
 *.fdb_latexmk
 *.fls
