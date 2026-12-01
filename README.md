@@ -121,6 +121,12 @@ What could not be reproduced exactly, and why, is listed in
 If you use this code or data, please cite the paper. To cite the repository
 itself, use [`CITATION.cff`](CITATION.cff) ("Cite this repository" on GitHub).
 
+## Use of AI tools
+
+Parts of the experiments, the writing of the paper and the organization of this
+repository were assisted by GPT-6 Astra and Claude Opus 5.5. The authors
+checked all code, results and text and take full responsibility for them.
+
 ## License
 
 The code is released under the [MIT License](LICENSE). The data and figures
