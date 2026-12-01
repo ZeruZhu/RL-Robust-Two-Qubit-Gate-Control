@@ -32,7 +32,7 @@ task. Largest difference over all ten cycles:
 
 | Setting | Tasks | Largest difference | Tasks above 1e-5 |
 | --- | --- | --- | --- |
-| `su4_segment` | 96 | 3.8e-6 (one task 7.1e-4, see gaps G6) | 1 |
+| `su4_segment` | 96 | 3.8e-6 (one task 7.1e-4, see gaps G5) | 1 |
 | `su4_global` | 96 | 9.6e-7 | 0 |
 | `su4_fidelity` | 96 | 2.7e-6 | 0 |
 | `cnot_segment` | 96 | 6.9e-10 | 0 |
@@ -41,7 +41,7 @@ All 2,048 test tasks of `su4_segment` seed 17 were also replayed. 2,040 match
 the stored values to 1e-5 over all ten cycles (2,028 to 1e-6), including all 321
 tasks with a pinned reference sign (largest difference 8.6e-7). Eight tasks
 separate after an almost tied accept/reject decision (largest difference 6.3e-3,
-gaps G6). The mean fidelity after every cycle agrees with the stored mean to
+gaps G5). The mean fidelity after every cycle agrees with the stored mean to
 4e-6, far below the three digits quoted in the paper.
 
 Detuning study: 40 of the 16,000 tasks, one per bin, were replayed with
@@ -65,9 +65,9 @@ They were compared with the corresponding CSV files of the research repository
 (`paper_figures/data/` at `5e587d3`, the data of the paper's figures): training
 curve, three histogram tables, both Table 1 files, ablation statistics and
 reductions, cycle curves (pooled and per seed), and both detuning tables.
-Largest difference 2.2e-16 over all 12 tables. The headline numbers are checked
-against the paper in `tests/test_release_results.py`; the three ablation numbers
-that differ are listed in [reproduction gaps, G3](reproduction_gaps.md#g3-paper-text-quotes-older-ablation-numbers).
+Largest difference 2.2e-16 over all 12 tables. The numbers quoted in the paper
+(Table 1, the comparisons with GRAPE, CRAB and KAK, and the observation
+ablation) are checked against the released data in `tests/test_release_results.py`.
 
 ## Tests and workflow
 

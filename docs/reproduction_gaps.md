@@ -51,7 +51,7 @@ matched the stored fidelity after ten cycles to 1e-5. For 11 of the other 12,
 replaying all 16 KAK sign patterns showed that a different sign of the reference
 pulse explains the mismatch: with the right pattern they match to 8e-5 or better
 (ten of them to 2e-6). The last one (task 950256) has the default sign and
-differs by 1.7e-5 through floating-point divergence (G6).
+differs by 1.7e-5 through floating-point divergence (G5).
 
 Because only the fidelity after ten cycles was stored for these tasks, the
 references cannot be pinned without replaying every task 16 times. A re-run of
@@ -60,39 +60,19 @@ not the same per-task values, and the bin medians in Fig. 7 can move slightly.
 Archiving the original detuning context file (`contexts/binned_detuning_40x400_seed940000_20261014/test.npz`
 of the `su4_segment` seed-17 run, on the cluster) would close this gap.
 
-## G3. Paper text quotes older ablation numbers
-
-The released data and the paper's figures pool six training runs per
-observation. Three numbers in the paper's text come from an earlier pooling with
-five global-projection runs and do not match the released data:
-
-| Quantity | Paper text | Released data |
-| --- | --- | --- |
-| Mean fidelity, global projection | 0.977 | 0.976 (0.97645) |
-| Infidelity reduction, segment vs global projection | 52.7% | 53.8% |
-| Infidelity reduction, global projection vs fidelity-only | 27.0% | 25.4% |
-
-They appear in the observation-ablation subsection and in the conclusion. All
-other numbers checked in the text agree with the released data: 0.989 +/- 0.0284
-(SU(4), RL), 0.953 (GRAPE), 0.927 (CRAB), 0.767 +/- 0.179 (KAK), 77.0%, 85.1%,
-95.3%, 0.992 (CNOT), 92.9% of CNOT tasks below 1-F = 7.12e-3, 88.3%, 91.6% and
-65.5% (segment projection vs fidelity-only). `figures/paper/data/paper_numbers.json`
-has all of them. The authors should update the three numbers or state which
-pooling the text refers to.
-
-## G4. Fig. 7 uses one training seed
+## G3. Fig. 7 uses one training seed
 
 The detuning study evaluates only the `su4_segment` policies of training seed 17.
 All other figures pool six seeds. No detuning evaluations exist for the other seeds.
 
-## G5. Two runs were evaluated on a GPU
+## G4. Two runs were evaluated on a GPU
 
 The ten-cycle test evaluation of `su4_segment` seeds 29 and 43 ran on a GPU.
 Their cycle-one fidelities differ from the CPU-computed training caches by up to
 2.3e-6 and 1.1e-4 on a few tasks (audited in the research repository). A CPU
 replay of 16 tasks per run agrees with the stored values to 4e-6 and 2e-8.
 
-## G6. Small replay differences from floating-point arithmetic
+## G5. Small replay differences from floating-point arithmetic
 
 Replaying the released policies on a different machine gives per-task
 fidelities equal to the stored ones within about 1e-6 for almost all tasks. On
@@ -102,10 +82,10 @@ separate. This happened for one of 384 sampled tasks (7e-4 after ten cycles)
 and for 8 of the 2,048 tasks of `su4_segment` seed 17 (at most 6.3e-3). The mean
 fidelity after each cycle still agrees with the stored mean to 4e-6.
 
-## G7. Material not in the research repository
+## G6. Material not in the research repository
 
 - Policies of the 20 runs with training seeds other than 17: in the research
-  repository, not here (see G10). Their hashes are in `results/manifest.json`.
+  repository, not here (see G9). Their hashes are in `results/manifest.json`.
 - Original task context arrays (`*.npz`) and raw inference arrays (`*.npy`) of
   all runs: on the cluster only (see G1).
 - GRAPE and CRAB optimized pulses: only per-task fidelities were committed.
@@ -115,7 +95,7 @@ fidelity after each cycle still agrees with the stored mean to 4e-6.
   research repository but not released; no figure uses them.
 - Runtime and hardware of the original runs were not recorded.
 
-## G8. CRAB source snapshot
+## G7. CRAB source snapshot
 
 The original CRAB launcher loaded a frozen copy of the Fourier and dynamics
 code from outside the research repository. This release uses the tracked
@@ -123,14 +103,14 @@ research code, which passes the numerical gradient checks, but equality with
 that frozen copy has not been confirmed.
 The CRAB numbers in `results/` are the stored research results, not a re-run.
 
-## G9. Fonts
+## G8. Fonts
 
 The paper's Figs. 2-7 use Helvetica Neue, which cannot be redistributed. The
 figure script uses it when `PAPER_FONT_PATH` points to its files and otherwise
 falls back to another sans-serif font. Rendered figures are therefore not
 tracked; their data in `figures/paper/data/` are.
 
-## G10. Decisions for the authors
+## G9. Decisions for the authors
 
 - **Citation.** The code is under the MIT License and the data and figures
   under CC BY 4.0 (`LICENSE`, `LICENSE-DATA`), but there is no citation

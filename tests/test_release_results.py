@@ -130,6 +130,9 @@ def test_headline_numbers_of_the_paper():
     errors = {setting: 1 - _cycle_ten(setting).mean() for setting in ("su4_segment", "su4_global", "su4_fidelity")}
     reduction = 100 * (1 - errors["su4_segment"] / errors["su4_fidelity"])
     assert round(reduction, 1) == 65.5
+    assert round(_cycle_ten("su4_global").mean(), 3) == 0.976
+    assert round(100 * (1 - errors["su4_segment"] / errors["su4_global"]), 1) == 53.8
+    assert round(100 * (1 - errors["su4_global"] / errors["su4_fidelity"]), 1) == 25.4
 
 
 def test_figure_script_renders_from_results(tmp_path):
