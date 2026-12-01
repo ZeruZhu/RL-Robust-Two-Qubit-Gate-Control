@@ -50,7 +50,8 @@ is segment projection. The policies never see the noise realization.
 
 ## Install
 
-Python 3.11 or newer.
+Python 3.11 or newer. The versions pinned in `requirements-tested.txt`, which
+were used for the release checks, need Python 3.12 or newer.
 
 ```sh
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
@@ -108,5 +109,11 @@ and all options.
 The released code matches the research code step by step, the released policies
 reproduce the stored per-task results, and the figure data match the data behind
 the paper's figures. What could not be reproduced exactly, and why, is listed in
-[docs/reproduction_gaps.md](docs/reproduction_gaps.md). Licensing and citation
-metadata still have to be added by the authors.
+[docs/reproduction_gaps.md](docs/reproduction_gaps.md). Citation metadata still
+has to be added by the authors.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The data and figures
+under `results/` and `figures/` are released under
+[CC BY 4.0](LICENSE-DATA); please cite the paper when you use them.

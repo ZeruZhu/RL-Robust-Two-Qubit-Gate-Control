@@ -1,5 +1,6 @@
 # Direct dependency versions used for the release checks (Linux x86-64, Python 3.13, CPU).
 # This is a constraints file, not a transitive or cross-platform lockfile.
+# numpy 2.5.3 and scipy 1.18.1 need Python 3.12 or newer.
 numpy==2.5.3
 scipy==1.18.1
 PyYAML==6.0.3
