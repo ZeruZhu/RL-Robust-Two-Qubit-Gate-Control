@@ -78,5 +78,64 @@
         "955589": 8.337748139775059e-05
       }
     }
+  },
+  "macos_arm64": {
+    "environment": "macOS 15.7.9 arm64, Python 3.13.11, NumPy 2.5.3, SciPy 1.18.1, PyTorch 2.15.0, run on the CPU",
+    "regenerated_test_contexts": {
+      "su4_test": {
+        "identical": [
+          "seeds",
+          "cumulative_pulse_evaluations",
+          "alpha_commands",
+          "g_commands",
+          "x_commands",
+          "y_commands",
+          "analytic_coefficients",
+          "current_coefficients",
+          "noise"
+        ],
+        "largest_difference": {
+          "analytic_agfs": 1.4e-15,
+          "current_agfs": 1.4e-15,
+          "current_superoperators": 2.4e-15,
+          "targets": 5.9e-15
+        }
+      },
+      "cnot_test": {
+        "identical": [
+          "seeds",
+          "cumulative_pulse_evaluations",
+          "alpha_commands",
+          "g_commands",
+          "x_commands",
+          "y_commands",
+          "analytic_coefficients",
+          "current_coefficients",
+          "noise",
+          "targets"
+        ],
+        "largest_difference": {
+          "analytic_agfs": 5.6e-16,
+          "current_agfs": 5.6e-16,
+          "current_superoperators": 2.9e-15
+        }
+      }
+    },
+    "policy_replay": {
+      "cnot_segment/seed17, pinned reference": {
+        "tasks_checked": 16,
+        "tasks_within_1e_5": 16,
+        "max_error": 1.15e-10
+      },
+      "su4_segment/seed17, pinned reference": {
+        "tasks_checked": 16,
+        "tasks_within_1e_5": 15,
+        "max_error": 1.6e-05,
+        "tasks_above_1e_5": {
+          "921365": 1.6e-05
+        },
+        "note": "errors of task 921365 by cycle: 4.5e-8, 1.6e-5, 1.17e-5, 4.7e-6, then about 2e-6; KAK reference error 3.3e-16; the same with the original context file; the other 15 tasks agree to 1e-8 or better"
+      }
+    }
   }
 }

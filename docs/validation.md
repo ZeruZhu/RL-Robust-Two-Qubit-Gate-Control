@@ -73,8 +73,13 @@ Policy replay of the `cnot_segment` seed-17 policies on 32 test tasks with the
 pinned CNOT pulse matches the stored values to 1.3e-9 over all ten cycles. On
 this machine the default CNOT pulse differs from the paper's in coefficient 25
 (by 0.24) but gives the same channel, and replay with it matches equally well.
-On macOS arm64 the default pulse differs more (gaps G1); there the pinned file
-is needed. Report:
+On macOS 15.7 arm64 (Python 3.13, NumPy 2.5.3, SciPy 1.18.1, PyTorch 2.15,
+CPU), where the default pulse differs more (gaps G1), test contexts generated
+with both files also equal the originals (to 6e-15). There, replay of the
+seed-17 policies on 16 test tasks matches the stored values to 1.2e-10 for CNOT
+and to 1e-8 on 15 of 16 SU(4) tasks; the last one (task 921365) differs by
+1.6e-5 after cycle 2 through floating-point divergence (gaps G5), with the
+regenerated and with the original context file alike. Report:
 [`validation/original_contexts.json`](validation/original_contexts.json).
 
 ## CRAB source snapshot
@@ -104,8 +109,8 @@ ablation) are checked against the released data in `tests/test_release_results.p
 
 ## Tests and workflow
 
-`python -m pytest -q`: 39 tests pass (Linux x86-64 on 2026-12-03), covering
-Walsh functions, channel propagation, the KAK construction and its sign choice,
+`python -m pytest -q`: 39 tests pass on Linux x86-64 and on macOS 15.7 arm64
+(2026-12-03), covering Walsh functions, channel propagation, the KAK construction and its sign choice,
 the pinned SU(4) and CNOT reference pulses and their original files, the Fig. 7
 contexts, projections and their null directions, stage dimensions,
 accept/reject updates, GRAPE and CRAB dynamics and gradients, the CRAB source
@@ -117,4 +122,4 @@ stages on tiny data and evaluates two cycles.
 - Full retraining of any reported run (statistical agreement only, see gaps G1).
 - Re-running GRAPE and CRAB on all 2,048 tasks.
 - GPU execution and installation on Windows. On macOS only the test suite and
-  the CNOT checks above were run.
+  the reference-pulse checks above were run.

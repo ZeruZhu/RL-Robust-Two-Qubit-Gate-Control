@@ -102,8 +102,9 @@ fidelities equal to the stored ones within about 1e-6 for almost all tasks. On
 rare tasks, a proposal whose fidelity is almost tied with the current one is
 accepted in one environment and rejected in the other, and the two trajectories
 separate. This happened for one of 384 sampled tasks (7e-4 after ten cycles),
-for 8 of the 2,048 tasks of `su4_segment` seed 17 (at most 6.3e-3) and for 2 of
-40 sampled detuning tasks (at most 8.3e-5). The mean
+for 8 of the 2,048 tasks of `su4_segment` seed 17 (at most 6.3e-3), for 2 of
+40 sampled detuning tasks (at most 8.3e-5) and, on macOS arm64, for 1 of 16
+sampled SU(4) tasks (1.6e-5). The mean
 fidelity after each cycle still agrees with the stored mean to 4e-6.
 
 ## G6. Material not in the research repository
