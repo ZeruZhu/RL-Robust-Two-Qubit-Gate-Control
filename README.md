@@ -100,8 +100,12 @@ reference pulse can differ between machines; see
 **3. Train from scratch** (eight stages of 20,000 episodes each, per run):
 
 ```sh
-python scripts/run_pipeline.py --config configs/su4_segment.yaml --run-dir outputs/su4_segment_seed17 --seed 17 --cycles 10
+python scripts/run_pipeline.py --config configs/su4_segment.yaml --run-dir outputs/su4_segment_seed17 \
+    --seed 17 --cycles 10 --reference-file results/contexts/su4_test_references.npz
 ```
+
+As in step 2, `--reference-file` pins the paper's KAK reference pulses of the
+test tasks; for `cnot_segment` use `results/contexts/cnot_test_references.npz`.
 
 A small end-to-end check of the same pipeline runs in a few minutes:
 

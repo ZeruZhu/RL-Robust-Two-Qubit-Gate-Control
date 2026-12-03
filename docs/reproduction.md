@@ -100,7 +100,8 @@ The six training seeds per setting in `results/` show the run-to-run spread.
 Single stages can be run by hand:
 
 ```sh
-python scripts/prepare_contexts.py --config configs/su4_segment.yaml --output-dir outputs/example/contexts/base
+python scripts/prepare_contexts.py --config configs/su4_segment.yaml --output-dir outputs/example/contexts/base \
+    --reference-file results/contexts/su4_test_references.npz
 python scripts/train_stage.py --config configs/su4_segment.yaml --active-stage alpha_0 \
     --input-cache-dir outputs/example/contexts/base --run-dir outputs/example/stages/alpha_0
 ```
@@ -115,33 +116,50 @@ python scripts/run_pipeline.py --config configs/su4_segment.yaml --run-dir outpu
 
 ## 4. Detuning study (Fig. 7)
 
-```sh
-python scripts/prepare_detuning_contexts.py --config configs/su4_segment.yaml \
-    --reference-cache work/contexts/su4_segment --output-dir work/contexts/detuning
-python scripts/evaluate_cycle_shard.py --base-cache-dir work/contexts/detuning \
-    --stage-root results/runs/su4_segment/seed17/stages --output-dir work/detuning_eval \
-    --start-index 0 --stop-index 16000 --num-cycles 10 --use-cached-noise --workers 4
-```
-
-The generator draws 40 detuning-magnitude bins of width 0.1 sigma (0 to 4 sigma,
-sigma = 5e6 rad/s) with 400 Haar-random tasks each (task seeds 940000-955999),
-both qubit detunings in the same bin with random signs. `--use-cached-noise`
-is required: the detunings are the generated values, not a fresh Gaussian draw.
-The paper evaluates the policies of `su4_segment` seed 17. The stored result is
-`results/detuning/su4_segment_seed17/test_fidelity_by_bin.csv`.
-
-The generator recomputes the KAK reference pulses, which can differ from the
-paper's on another machine (G1). The paper's own 16,000 tasks (target, noise,
-reference pulse and task seed of each) are released unchanged in
-`results/detuning/su4_segment_seed17/contexts/`; to evaluate or replay exactly
-those tasks, use that directory instead of `work/contexts/detuning`:
+The paper's 16,000 detuning tasks (target, noise, KAK reference pulse and task
+seed of each) are released unchanged in
+`results/detuning/su4_segment_seed17/contexts/`. Replay the policies of
+`su4_segment` seed 17, which the paper evaluates, on one task per bin:
 
 ```sh
 python scripts/check_released_policies.py --run results/runs/su4_segment/seed17 \
     --contexts results/detuning/su4_segment_seed17/contexts \
     --expected results/detuning/su4_segment_seed17/test_fidelity_by_bin.csv \
-    --use-cached-noise --tasks 40
+    --use-cached-noise --tasks 40 --workers 4
 ```
+
+`--use-cached-noise` is required: the detunings are the stored values, not a
+fresh Gaussian draw. The stored result,
+`results/detuning/su4_segment_seed17/test_fidelity_by_bin.csv`, holds the
+fidelity after ten cycles. The check compares every task with a tolerance of
+1e-5 and exits with a nonzero status if any task exceeds it, which usually
+happens for a few tasks: an almost tied accept/reject decision can go the other
+way on another machine, and the two trajectories then separate (gaps G5). On
+Linux x86-64, 38 of these 40 tasks matched to 1e-5 (largest difference
+8.3e-5); on another machine 37 matched, and task 950256 differed by 4.8e-3. The
+number of workers does not change the result.
+
+To evaluate all 16,000 tasks, as for Fig. 7:
+
+```sh
+python scripts/evaluate_cycle_shard.py --base-cache-dir results/detuning/su4_segment_seed17/contexts \
+    --stage-root results/runs/su4_segment/seed17/stages --output-dir work/detuning_eval \
+    --start-index 0 --stop-index 16000 --num-cycles 10 --use-cached-noise --workers 4
+```
+
+To generate the tasks anew, for example with other bins, use
+`scripts/prepare_detuning_contexts.py` and pass its output directory as
+`--base-cache-dir`:
+
+```sh
+python scripts/prepare_detuning_contexts.py --config configs/su4_segment.yaml \
+    --reference-cache work/contexts/su4_segment --output-dir work/contexts/detuning
+```
+
+The generator draws 40 detuning-magnitude bins of width 0.1 sigma (0 to 4 sigma,
+sigma = 5e6 rad/s) with 400 Haar-random tasks each (task seeds 940000-955999),
+both qubit detunings in the same bin with random signs. It recomputes the KAK
+reference pulses, which can differ from the paper's on another machine (G1).
 
 ## 5. GRAPE and CRAB
 

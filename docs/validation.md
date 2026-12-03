@@ -55,6 +55,9 @@ amounts in an earlier replay with regenerated contexts once the paper's
 reference sign was chosen, so the reference pulse is not the cause. That
 earlier replay, before the originals were available, matched only 28 of the 40
 tasks ([gaps G2](reproduction_gaps.md#g2-detuning-study-fig-7-contexts)).
+On another machine the same replay matched 37 of the 40 tasks, and task
+950256 differed by 4.8e-3 (stored 0.951212, replayed 0.946371), with one and
+with four processes alike.
 Reports: [`validation/policy_replay.json`](validation/policy_replay.json),
 [`validation/original_contexts.json`](validation/original_contexts.json).
 

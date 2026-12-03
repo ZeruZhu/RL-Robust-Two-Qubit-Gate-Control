@@ -104,7 +104,10 @@ accepted in one environment and rejected in the other, and the two trajectories
 separate. This happened for one of 384 sampled tasks (7e-4 after ten cycles),
 for 8 of the 2,048 tasks of `su4_segment` seed 17 (at most 6.3e-3), for 2 of
 40 sampled detuning tasks (at most 8.3e-5) and, on macOS arm64, for 1 of 16
-sampled SU(4) tasks (1.6e-5). The mean
+sampled SU(4) tasks (1.6e-5). On another machine, 3 of the 40 detuning tasks
+separated, task 950256 by 4.8e-3. Which tasks separate, and by how much,
+depends on the machine, so a strict per-task check
+(`scripts/check_released_policies.py`) can exit with a nonzero status. The mean
 fidelity after each cycle still agrees with the stored mean to 4e-6.
 
 ## G6. Material not in the research repository
