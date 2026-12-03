@@ -158,26 +158,6 @@ def test_shared_reference_pins_unlisted_tasks_and_rejects_other_targets(tmp_path
                                     {"validation": (830000, 1)}, reference_overrides=overrides)
 
 
-def test_crab_archive_matches_its_checksums_and_recorded_hashes():
-    archive = ROOT / "archive/crab"
-    listed = {}
-    for line in (archive / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
-        digest, name = line.split(maxsplit=1)
-        listed[name] = digest
-    files = {str(path.relative_to(archive)) for path in archive.rglob("*") if path.is_file()}
-    assert set(listed) == files - {"SHA256SUMS", "README.md"}
-    for name, digest in listed.items():
-        assert _sha256(archive / name) == digest
-    # SHA-256 the research repository recorded for the frozen snapshot used by both CRAB runs
-    assert listed["reference_root/source/scripts/crab/crab.py"].startswith("91ebdb54e1e9aaed")
-    assert listed["reference_root/source/scripts/exchange_grape.py"].startswith("7cbb06401bfca39e")
-    # the snapshot's own record of its 33 source files
-    recorded = json.loads((archive / "reference_root/provenance.json").read_text(encoding="utf-8"))["source_hashes"]
-    source = {name.removeprefix("reference_root/source/"): digest for name, digest in listed.items()
-              if name.startswith("reference_root/source/")}
-    assert len(recorded) == 33 and source == recorded
-
-
 def test_detuning_contexts_are_the_original_fig7_tasks():
     from walsh_rl.training.staged_training import ContextDataset
 

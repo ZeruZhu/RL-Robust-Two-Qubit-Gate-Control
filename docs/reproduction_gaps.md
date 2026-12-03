@@ -131,15 +131,15 @@ fidelity after each cycle still agrees with the stored mean to 4e-6.
 
 Closed on 2026-12-03. The original CRAB launcher loaded a frozen copy of the
 Fourier and dynamics code (`crab.py`) from a snapshot directory on the cluster,
-the same for the SU(4) and the CNOT run. The snapshot's source directory (33
-files, including its copy of the `walsh_rl` package) and its record files are
-archived in [`archive/crab/`](../archive/crab/README.md). All 33 files match the
-hashes recorded in the snapshot's own `provenance.json`. 31 equal the research
-files at `5e587d3`; the other two are older versions of modules that the CRAB
-code does not import. The released Fourier and dynamics code reproduces the
-archived `crab.py` bit for bit
-([validation](validation.md#crab-source-snapshot)). The CRAB numbers in
-`results/` are the stored research results, not a re-run.
+the same for the SU(4) and the CNOT run. The snapshot was copied from the
+cluster; all 33 source files match the hashes recorded in its own
+`provenance.json`, 31 equal the research files at `5e587d3`, and the other two
+are older versions of modules that the CRAB code does not import. The released
+`walsh_rl.benchmarks` reproduces values computed with the original code
+exactly, which `tests/test_benchmarks.py` checks against stored values
+([provenance](provenance.md#crab-source)). Release `v1.0.0` holds a verbatim
+copy under `archive/crab/`; later versions keep only the hashes. The CRAB
+numbers in `results/` are the stored research results, not a re-run.
 
 ## G8. Fonts
 

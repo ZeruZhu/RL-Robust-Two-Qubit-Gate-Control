@@ -28,7 +28,6 @@ are the observation ablations. All results are numerical simulations.
 | `results/` | The paper's 24 training runs (validation curves, per-task test fidelities; policies of one run per setting), the detuning study and the GRAPE/CRAB results |
 | `figures/` | Fig. 1 sources; `figures/paper/data/` holds the numbers behind Figs. 2-7 and Table 1 |
 | `tools/` | Maintainer tools: import from the research repository, reference-pulse extraction, parity check, Fig. 1 build |
-| `archive/crab/` | Verbatim code of the paper's CRAB runs: the frozen snapshot with `crab.py` that both runs imported, and the L-BFGS-B driver |
 | `tests/` | Unit tests and consistency checks of the released results |
 | `docs/` | [Reproduction](docs/reproduction.md), [results layout](docs/results.md), [validation](docs/validation.md), [provenance](docs/provenance.md), [reproduction gaps](docs/reproduction_gaps.md) |
 

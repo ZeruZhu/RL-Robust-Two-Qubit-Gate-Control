@@ -88,16 +88,18 @@ regenerated and with the original context file alike. Report:
 ## CRAB source snapshot
 
 The SHA-256 of the frozen `crab.py` imported by both CRAB runs, as recorded in
-the research repository, equals that of the research file at `5e587d3`, which
-`archive/crab/` keeps verbatim (see its README for the other files). Run with
-the `walsh_rl` package of `5e587d3`, the archived `crab.py` and the released
-`walsh_rl.benchmarks.fourier` give identical Fourier frequencies, projected
-coefficients, robust objective and channels (largest difference 0) for random
-coefficients on two CNOT and two SU(4) test tasks with their pinned reference
-pulses. The snapshot's own source directory, copied from the cluster on
-2026-12-03, matches the 33 hashes in its `provenance.json`; the four `walsh_rl`
-modules that `crab.py` uses through `exchange_grape.py` are identical to those of
-`5e587d3` (gaps G7).
+the research repository, equals that of the research file at `5e587d3`. The
+snapshot's source directory, copied from the cluster on 2026-12-03, matches the
+33 hashes in its `provenance.json`; the four `walsh_rl` modules that `crab.py`
+uses through `exchange_grape.py` are identical to those of `5e587d3` (gaps G7).
+Run in its own environment with its own `walsh_rl` copy, the original `crab.py`
+and the runs' `continuous_adjoint.py` gave the values in
+`tests/data/crab_original_reference.npz`: Fourier frequencies, projected
+coefficients, channels, robust objective, adjoint gradient and projection
+pullback for random coefficients on two of the paper's SU(4) detuning tasks and
+the CNOT task. The released `walsh_rl.benchmarks` reproduces all of them
+exactly on Linux x86-64; `tests/test_benchmarks.py` checks them to 1e-10
+(relative) on every run ([provenance](provenance.md#crab-source)).
 
 ## Figures and tables
 
@@ -113,11 +115,12 @@ ablation) are checked against the released data in `tests/test_release_results.p
 ## Tests and workflow
 
 `python -m pytest -q`: 39 tests pass on Linux x86-64 and on macOS 15.7 arm64
-(2026-12-03), covering Walsh functions, channel propagation, the KAK construction and its sign choice,
-the pinned SU(4) and CNOT reference pulses and their original files, the Fig. 7
-contexts, projections and their null directions, stage dimensions,
-accept/reject updates, GRAPE and CRAB dynamics and gradients, the CRAB source
-archive, training resume, CLI safety, result integrity and the figure script. The smoke pipeline (`run_pipeline.py --smoke`) trains all eight
+(2026-12-03), covering Walsh functions, channel propagation, the KAK
+construction and its sign choice, the pinned SU(4) and CNOT reference pulses
+and their original files, the Fig. 7 contexts, projections and their null
+directions, stage dimensions, accept/reject updates, GRAPE and CRAB dynamics
+and gradients, agreement of CRAB with the original snapshot code, training
+resume, CLI safety, result integrity and the figure script. The smoke pipeline (`run_pipeline.py --smoke`) trains all eight
 stages on tiny data and evaluates two cycles.
 
 ## Not verified

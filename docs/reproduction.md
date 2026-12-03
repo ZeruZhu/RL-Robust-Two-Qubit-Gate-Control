@@ -181,10 +181,10 @@ pulse for identical target and reference pulses (all CNOT tasks). `--smoke`
 runs one update on one quadrature node for testing. The stored per-task
 results are in `results/benchmarks/<target>/{grape,crab}.csv`.
 
-The research code that produced the stored CRAB numbers, including the frozen
-Fourier and dynamics module `crab.py` that both the SU(4) and the CNOT run
-imported, is kept verbatim in [`archive/crab/`](../archive/crab/README.md).
-The released `walsh_rl.benchmarks.fourier` gives bit-identical results to it.
+The released CRAB code is the code of the paper runs: it reproduces values
+computed with the frozen `crab.py` that both the SU(4) and the CNOT run
+imported, exactly (`tests/test_benchmarks.py`;
+[provenance](provenance.md#crab-source)).
 
 ## 6. Research-code parity
 

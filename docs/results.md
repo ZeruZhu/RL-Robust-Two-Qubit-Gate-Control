@@ -86,8 +86,7 @@ identical in all of them.
   per-task fidelities are in `evaluation/`.
 - GRAPE and CRAB optimized pulses. The research repository keeps only their
   per-task fidelities; the pulses are on the cluster and
-  `scripts/run_benchmark.py` recomputes them. The code of the CRAB runs is in
-  `archive/crab/`, outside `results/`.
+  `scripts/run_benchmark.py` recomputes them.
 - Training-resume checkpoints and replay buffers.
 
 See [reproduction gaps](reproduction_gaps.md) for what these omissions mean.

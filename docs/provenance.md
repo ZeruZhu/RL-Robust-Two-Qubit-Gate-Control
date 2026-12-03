@@ -30,7 +30,7 @@ It copies the policy files of training seed 17 only and records the others
 (path, SHA-256, source file) under `policies_not_in_repository` in
 `results/manifest.json`.
 
-Three kinds of files come from the cluster, because the research repository
+Two kinds of files come from the cluster, because the research repository
 never held them; they were copied on 2026-12-03 and are listed in
 `results/manifest.json` with the path and SHA-256 of the original:
 
@@ -42,11 +42,6 @@ never held them; they were copied on 2026-12-03 and are listed in
   again whenever the import tool has rewritten `results/manifest.json`.
 - `results/detuning/su4_segment_seed17/contexts/`: the test contexts of the
   detuning study (Fig. 7), unchanged.
-- `archive/crab/reference_root/`: the frozen snapshot directory that both
-  CRAB runs imported their Fourier and dynamics code from, with its own record
-  of hashes and checks ([archive README](../archive/crab/README.md)). The
-  L-BFGS-B driver of the two runs, next to it in `archive/crab/lbfgs/`, comes
-  from the research repository.
 
 | Setting | Seed | Research run directory (under `RL_results/`) |
 | --- | --- | --- |
@@ -63,6 +58,45 @@ never held them; they were copied on 2026-12-03 and are listed in
 The exact source directory of every run and of its evaluation is recorded in
 `results/runs/<setting>/seed<N>/evaluation/summary.json`, and every source file
 with its hash in `results/manifest.json`.
+
+## CRAB source
+
+The two paper CRAB runs (`20261014_robust_K2_lbfgs300_su4_20261014` and
+`..._cnot_20261014` in the research repository) ran
+an L-BFGS-B driver that imported its Fourier pulse and continuous Lindblad
+propagation (`crab.py`) not from the research checkout but from a frozen
+snapshot on the cluster,
+`GRAPE/outputs/crab/20261007_222317_continuous_robust_K2_K4_n1600/source/`,
+which carries its own copy of the `walsh_rl` package. The released
+`walsh_rl.benchmarks` implements the same code: `fourier` (pulse and dynamics,
+from `crab.py`, without the Nelder-Mead simplex of the snapshot's preliminary
+runs), `grape` (the dynamics `crab.py` imports from `exchange_grape.py`), and
+`crab` and `continuous_adjoint` (the L-BFGS-B driver of the paper runs).
+
+The snapshot was copied from the cluster on 2026-12-03. Its 33 source files
+match the hashes in its own `provenance.json`; 31 equal the research files at
+`5e587d3`, and two older modules that the CRAB code does not import differ. Run
+in its own environment, the original `crab.py` with the runs'
+`continuous_adjoint.py` produced `tests/data/crab_original_reference.npz`
+(Fourier frequencies, projected coefficients, channels, robust objective and
+gradient for random coefficients on two Fig. 7 SU(4) tasks and the CNOT task);
+the released code reproduces every value exactly on Linux x86-64
+(`tests/test_benchmarks.py`). Release `v1.0.0` keeps a verbatim copy of the
+snapshot and the driver under `archive/crab/`; later versions do not.
+
+| Original file | SHA-256 |
+| --- | --- |
+| snapshot `scripts/crab/crab.py` | `91ebdb54e1e9aaede62ee1cec473aae1cd8f0b032e21b54978289a3cf68f07f6` |
+| snapshot `scripts/exchange_grape.py` | `7cbb06401bfca39e7fd8b727bc4ddbcdc298d05d866567796ae47c0418c78183` |
+| snapshot `scripts/crab/run_crab_slurm.sh` | `c07c5992041dc146871098e92b712f6ce6a22773d0e4cd4f1475916e937924c1` |
+| snapshot `provenance.json` (hashes of all 33 source files) | `deb9213ed2f84588f8127240f5db8cff5d532dd84f72b5f12c7b91ef5f61c042` |
+| snapshot `validation.json` | `ed34143449a9a7c5e869868bded4922414e9728c2f48dce887b94a056adfaa0e` |
+| run `source/crab_lbfgs.py` | `4ad58a4bed18cdedc5086b2b47007ef9ecd46ccbed4628dbc2a6b870cb8ac5ac` |
+| run `source/continuous_adjoint.py` | `e05125a7bd64655b0dfba1de38e15b31c0f1484e4daf487a07f8130bf505f364` |
+
+The SHA-256 of `crab.py`, `run_crab_slurm.sh` and `exchange_grape.py` are also
+recorded in `RL_results/paper_results_20261014/manifest.json` of the research
+repository, and those of the driver files in each run's `provenance.json`.
 
 ## Code changes relative to the research code
 
