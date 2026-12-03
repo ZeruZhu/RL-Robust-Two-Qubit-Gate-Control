@@ -51,7 +51,7 @@
   ],
   "not_included": {
     "training_metrics": "per-episode training logs (training_metrics.csv, about 600 MB) stay in the research repository",
-    "context_arrays": "task context arrays (*.npz) were never committed; regenerate them with scripts/prepare_contexts.py",
+    "context_arrays": "task context arrays (*.npz) were never committed to the research repository; the Fig. 7 test contexts are released here unchanged, the KAK reference pulses of the SU(4) and CNOT test tasks are in contexts/, and scripts/prepare_contexts.py regenerates all other contexts",
     "per_task_raw_arrays": "raw inference arrays (*.npy) are cluster-only; their per-task fidelities are in evaluation/"
   },
   "files": [
@@ -120,26 +120,48 @@
       "how": "per-task held-out fidelity, equal to the figure snapshot; KAK reference from the RL test tasks"
     },
     {
-      "path": "contexts/su4_test_references.json",
-      "sha256": "ed8487bf53e73e7f57e70ad93b7bbbbd7e0d38821fd0df51d0f5659f521b39b5",
+      "path": "contexts/cnot_test_references.json",
+      "sha256": "d962f94e0c396ccfe2dcad5478999378c47efea3cb84446127859baf5a743e50",
       "derived_from": [
         {
-          "path": "runs/su4_segment/seed17/evaluation/test_fidelity_by_cycle.csv",
-          "sha256": "f04bd9ea00899d91d32143198e639cfd85c5f46112e109380951bd6abb5b85d2"
+          "path": "RL_results/coworker_localtrunc_cnot_d5e6_nullguard_20260917/contexts/base/test.npz",
+          "sha256": "a38c11a1f9dc69a176dee23a143d9fe2a6de0dd310125f4f4c1668b1ab4e59e6"
         }
       ],
-      "how": "rebuilt by tools/reconstruct_test_references.py to reproduce every stored KAK fidelity"
+      "how": "reference pulses copied by tools/extract_test_references.py from the original test contexts (cluster only, not in the research repository)"
+    },
+    {
+      "path": "contexts/cnot_test_references.npz",
+      "sha256": "5e2c087a665b02836326f39787fd3292776b644c35c7af62d19be2194a8c6d6d",
+      "derived_from": [
+        {
+          "path": "RL_results/coworker_localtrunc_cnot_d5e6_nullguard_20260917/contexts/base/test.npz",
+          "sha256": "a38c11a1f9dc69a176dee23a143d9fe2a6de0dd310125f4f4c1668b1ab4e59e6"
+        }
+      ],
+      "how": "reference pulses copied by tools/extract_test_references.py from the original test contexts (cluster only, not in the research repository)"
+    },
+    {
+      "path": "contexts/su4_test_references.json",
+      "sha256": "cb761dcb7940de5fe8ca20c4e958fd4824d75a0c68eeff78ab8717b262ded22f",
+      "derived_from": [
+        {
+          "path": "RL_results/coworker_fidelity_localtrunc_reproduction_20260907/contexts/base/test.npz",
+          "sha256": "39c4455e9a5995fa112b43a14ce1c7d0b1ea84f9388b90baa99c368bde298e59"
+        }
+      ],
+      "how": "reference pulses copied by tools/extract_test_references.py from the original test contexts (cluster only, not in the research repository)"
     },
     {
       "path": "contexts/su4_test_references.npz",
-      "sha256": "2fa3e66189e8fecf888d94759f2ebb7a461c6279c6b72a5f23d782e94b9939ed",
+      "sha256": "0903846f2f0ad630c0d28007d5bdc77e7e75fa428b54028c399b44d1dc8c11d8",
       "derived_from": [
         {
-          "path": "runs/su4_segment/seed17/evaluation/test_fidelity_by_cycle.csv",
-          "sha256": "f04bd9ea00899d91d32143198e639cfd85c5f46112e109380951bd6abb5b85d2"
+          "path": "RL_results/coworker_fidelity_localtrunc_reproduction_20260907/contexts/base/test.npz",
+          "sha256": "39c4455e9a5995fa112b43a14ce1c7d0b1ea84f9388b90baa99c368bde298e59"
         }
       ],
-      "how": "rebuilt by tools/reconstruct_test_references.py to reproduce every stored KAK fidelity"
+      "how": "reference pulses copied by tools/extract_test_references.py from the original test contexts (cluster only, not in the research repository)"
     },
     {
       "path": "detuning/su4_segment_seed17/binning.json",
@@ -151,6 +173,39 @@
         }
       ],
       "how": "copied unchanged"
+    },
+    {
+      "path": "detuning/su4_segment_seed17/contexts/env_config.yaml",
+      "sha256": "355b1251644fc4da5301f5e5c6a3bef552f7c63bb537d1a882ad27e8a843afb2",
+      "derived_from": [
+        {
+          "path": "RL_results/coworker_fidelity_localtrunc_reproduction_20260907/contexts/binned_detuning_40x400_seed940000_20261014/env_config.yaml",
+          "sha256": "355b1251644fc4da5301f5e5c6a3bef552f7c63bb537d1a882ad27e8a843afb2"
+        }
+      ],
+      "how": "copied unchanged from the cluster (the research repository never held the context arrays)"
+    },
+    {
+      "path": "detuning/su4_segment_seed17/contexts/metadata.json",
+      "sha256": "9eb2748ea4b7b147152ccfa9f81fc04b73a6b56505694bd4cd0e4cade475ea54",
+      "derived_from": [
+        {
+          "path": "RL_results/coworker_fidelity_localtrunc_reproduction_20260907/contexts/binned_detuning_40x400_seed940000_20261014/metadata.json",
+          "sha256": "9eb2748ea4b7b147152ccfa9f81fc04b73a6b56505694bd4cd0e4cade475ea54"
+        }
+      ],
+      "how": "copied unchanged from the cluster (the research repository never held the context arrays)"
+    },
+    {
+      "path": "detuning/su4_segment_seed17/contexts/test.npz",
+      "sha256": "c1bbc04c100806da930aadcd534ee1ca5b26684c2a3b5f07a65b250e8e9eafd8",
+      "derived_from": [
+        {
+          "path": "RL_results/coworker_fidelity_localtrunc_reproduction_20260907/contexts/binned_detuning_40x400_seed940000_20261014/test.npz",
+          "sha256": "c1bbc04c100806da930aadcd534ee1ca5b26684c2a3b5f07a65b250e8e9eafd8"
+        }
+      ],
+      "how": "copied unchanged from the cluster (the research repository never held the context arrays)"
     },
     {
       "path": "detuning/su4_segment_seed17/summary.json",

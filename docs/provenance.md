@@ -30,10 +30,23 @@ It copies the policy files of training seed 17 only and records the others
 (path, SHA-256, source file) under `policies_not_in_repository` in
 `results/manifest.json`.
 
-Afterwards `tools/reconstruct_test_references.py` writes
-`results/contexts/su4_test_references.*` (see
-[reproduction gaps, G1](reproduction_gaps.md#g1-kak-reference-sign-depends-on-the-numerical-environment)).
-Run it again whenever the import tool has rewritten `results/manifest.json`.
+Three kinds of files come from the cluster, because the research repository
+never held them; they were copied on 2026-12-03 and are listed in
+`results/manifest.json` with the path and SHA-256 of the original:
+
+- `results/contexts/{su4,cnot}_test_references.*`: the KAK reference pulses of
+  the test tasks, taken by `tools/extract_test_references.py` from the original
+  test contexts (`contexts/base/test.npz` of the `su4_segment` and
+  `cnot_segment` seed-17 runs) and checked against the stored KAK fidelities
+  ([reproduction](reproduction.md#7-pinned-reference-pulses)). Run the tool
+  again whenever the import tool has rewritten `results/manifest.json`.
+- `results/detuning/su4_segment_seed17/contexts/`: the test contexts of the
+  detuning study (Fig. 7), unchanged.
+- `archive/crab/reference_root/`: the frozen snapshot directory that both
+  CRAB runs imported their Fourier and dynamics code from, with its own record
+  of hashes and checks ([archive README](../archive/crab/README.md)). The
+  L-BFGS-B driver of the two runs, next to it in `archive/crab/lbfgs/`, comes
+  from the research repository.
 
 | Setting | Seed | Research run directory (under `RL_results/`) |
 | --- | --- | --- |

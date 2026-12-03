@@ -1,0 +1,10 @@
+{
+  "description": "KAK reference pulses of the paper's test tasks, copied unchanged from the original test contexts of the research run; common_coefficients is the one pulse shared by all tasks of this fixed target.",
+  "original_file": "RL_results/coworker_localtrunc_cnot_d5e6_nullguard_20260917/contexts/base/test.npz",
+  "original_sha256": "a38c11a1f9dc69a176dee23a143d9fe2a6de0dd310125f4f4c1668b1ab4e59e6",
+  "stored_fidelities": "results/runs/cnot_segment/seed17/evaluation/test_fidelity_by_cycle.csv",
+  "tasks": 2048,
+  "shared_pulse": true,
+  "max_abs_kak_fidelity_difference_to_stored": 0.0,
+  "sha256": "5e2c087a665b02836326f39787fd3292776b644c35c7af62d19be2194a8c6d6d"
+}

@@ -208,19 +208,29 @@ def save_context_cache(
 
 
 def load_reference_overrides(path: str | Path) -> dict:
-    """Read pinned KAK reference pulses written by tools/reconstruct_test_references.py."""
+    """Read pinned KAK reference pulses.
+
+    Written by tools/extract_test_references.py from the original test
+    contexts of the paper's runs (one pulse per listed task). A file with
+    ``common_coefficients`` holds the one reference pulse shared by every task
+    of a fixed target; it is used for tasks not listed under ``seeds`` too.
+    """
 
     path = Path(path)
     with np.load(path, allow_pickle=False) as payload:
         seeds = payload["seeds"]
         coefficients = payload["analytic_coefficients"]
         fidelities = payload["analytic_agfs"]
+        common = payload["common_coefficients"].copy() if "common_coefficients" in payload.files else None
+        common_target = payload["common_target"].copy() if common is not None else None
     return {
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "rows": {
             int(seed): (coefficients[index].copy(), float(fidelities[index]))
             for index, seed in enumerate(seeds)
         },
+        "common": common,
+        "common_target": common_target,
     }
 
 
@@ -240,6 +250,8 @@ def generate_base_context_cache(
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     override_rows = (reference_overrides or {}).get("rows", {})
+    common_reference = (reference_overrides or {}).get("common")
+    common_target = (reference_overrides or {}).get("common_target")
     request = {
         "version": 1,
         "environment_signature": _environment_signature(env_config),
@@ -282,10 +294,13 @@ def generate_base_context_cache(
                 for offset in range(start, stop):
                     seed = int(seed_start) + offset
                     pinned = override_rows.get(seed)
+                    reference = common_reference if pinned is None else pinned[0]
                     env.reset(
                         seed=seed,
-                        options=None if pinned is None else {"reference_coefficients": pinned[0]},
+                        options=None if reference is None else {"reference_coefficients": reference},
                     )
+                    if pinned is None and reference is not None and not np.allclose(env.target, common_target):
+                        raise ValueError(f"the shared reference pulse belongs to another target than task {seed}")
                     analytic = env.base_physical_coefficients.copy()
                     info = env.evaluate_physical_coefficients(analytic)
                     if pinned is not None and abs(info["average_gate_fidelity"] - pinned[1]) > reference_tolerance:

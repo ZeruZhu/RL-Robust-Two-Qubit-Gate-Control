@@ -1,0 +1,82 @@
+{
+  "timestamp_utc": "2026-10-08T02:15:29.308849+00:00",
+  "host": "dn005",
+  "scipy": "1.12.0",
+  "validation_seeds": [
+    830000,
+    830001
+  ],
+  "reference": "/gpfs/scratch/tonshen/RL_Quantum_Gate_Control/function_basis_rl/walsh_reproduction/GRAPE/outputs/20260922_033510_followup_exchange210ns_robust_bins140_1600_iter300",
+  "settings": {
+    "method": "robust",
+    "detuning_std": 5000000.0,
+    "robust_quadrature_order": 7,
+    "basis_seed": 17,
+    "iterations": 24,
+    "rtol": 1e-08,
+    "atol": 1e-10,
+    "points_per_period": 8,
+    "simplex_step": 0.05
+  },
+  "timing_scope": "single-thread process CPU time; no held-out evaluation or logging callbacks",
+  "formula": "max(300, ceil((estimated_GRAPE_CPU - CRAB_simplex_CPU) / CRAB_update_CPU))",
+  "grape": [
+    {
+      "seed": 830000,
+      "forward_objective_cpu": 0.37892719650000006,
+      "gradient_objective_cpu": 1.868002636,
+      "estimated_300_update_cpu": 675.7076262064566,
+      "mean_objective_calls": 604.298125
+    },
+    {
+      "seed": 830001,
+      "forward_objective_cpu": 0.37936052649999397,
+      "gradient_objective_cpu": 1.8990978999999868,
+      "estimated_300_update_cpu": 685.168066912957,
+      "mean_objective_calls": 604.298125
+    }
+  ],
+  "crab": [
+    {
+      "seed": 830000,
+      "basis_size": 2,
+      "initialization_cpu": 39.133743191,
+      "mean_update_cpu": 0.33493401366666653,
+      "mean_update_function_calls": 1.1666666666666667,
+      "estimated_equal_cost_iterations": 1901,
+      "estimated_300_update_cpu": 139.61394729099996
+    },
+    {
+      "seed": 830000,
+      "basis_size": 4,
+      "initialization_cpu": 122.417269965,
+      "mean_update_cpu": 0.5850931423333326,
+      "mean_update_function_calls": 1.1666666666666667,
+      "estimated_equal_cost_iterations": 946,
+      "estimated_300_update_cpu": 297.94521266499976
+    },
+    {
+      "seed": 830001,
+      "basis_size": 2,
+      "initialization_cpu": 41.955445064,
+      "mean_update_cpu": 0.3204328403749995,
+      "mean_update_function_calls": 1.0416666666666667,
+      "estimated_equal_cost_iterations": 2008,
+      "estimated_300_update_cpu": 138.08529717649986
+    },
+    {
+      "seed": 830001,
+      "basis_size": 4,
+      "initialization_cpu": 128.66336986800002,
+      "mean_update_cpu": 0.5477398690416658,
+      "mean_update_function_calls": 1.0416666666666667,
+      "estimated_equal_cost_iterations": 1017,
+      "estimated_300_update_cpu": 292.98533058049975
+    }
+  ],
+  "recommended_iterations": {
+    "2": 1955,
+    "4": 982
+  },
+  "complete": true
+}

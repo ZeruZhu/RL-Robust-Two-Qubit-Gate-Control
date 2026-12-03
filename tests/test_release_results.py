@@ -82,11 +82,29 @@ def test_runs_use_the_released_configuration_and_policies(setting):
         np.testing.assert_allclose(means, summary["mean_fidelity_by_cycle"], rtol=0, atol=1e-12)
 
 
+# SHA-256 of the original contexts/base/test.npz of the research runs (cluster only)
+ORIGINAL_TEST_CONTEXTS = {
+    "su4": "39c4455e",
+    "cnot": "a38c11a1",
+}
+
+
+@pytest.mark.parametrize("target", sorted(ORIGINAL_TEST_CONTEXTS))
+def test_pinned_references_record_their_original_file(target):
+    path = RESULTS / f"contexts/{target}_test_references.npz"
+    record = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+    assert record["original_sha256"].startswith(ORIGINAL_TEST_CONTEXTS[target])
+    assert record["sha256"] == _sha256(path)
+    assert record["max_abs_kak_fidelity_difference_to_stored"] == 0.0
+    assert record["tasks"] == TEST_SEEDS.size and record["shared_pulse"] == (target == "cnot")
+    derived = {item["path"]: item["derived_from"] for item in MANIFEST["files"]}
+    assert derived[str(path.relative_to(RESULTS))][0]["sha256"] == record["original_sha256"]
+
+
 def test_pinned_su4_references_match_every_su4_run():
     with np.load(RESULTS / "contexts/su4_test_references.npz") as payload:
-        seeds, agfs, signs = payload["seeds"], payload["analytic_agfs"], payload["factor_signs"]
+        seeds, agfs = payload["seeds"], payload["analytic_agfs"]
     np.testing.assert_array_equal(seeds, TEST_SEEDS)
-    assert set(np.unique(signs)) <= {-1, 1}
     for setting in ("su4_segment", "su4_global", "su4_fidelity"):
         for seed in SETTINGS[setting]:
             rows = _rows(RESULTS / "runs" / setting / f"seed{seed}" / "evaluation/test_fidelity_by_cycle.csv")
@@ -103,6 +121,79 @@ def test_pinned_reference_reproduces_the_stored_kak_fidelity():
         info = env.evaluate_physical_coefficients(env.base_physical_coefficients)
         assert abs(info["average_gate_fidelity"] - agfs[index]) < 1e-9
     env.close()
+
+
+def test_pinned_cnot_reference_is_shared_and_matches_every_cnot_run():
+    with np.load(RESULTS / "contexts/cnot_test_references.npz") as payload:
+        seeds, agfs = payload["seeds"], payload["analytic_agfs"]
+        coefficients, common = payload["analytic_coefficients"], payload["common_coefficients"]
+        common_target = payload["common_target"]
+    np.testing.assert_array_equal(seeds, TEST_SEEDS)
+    np.testing.assert_array_equal(coefficients, np.broadcast_to(common, coefficients.shape))
+    for seed in SETTINGS["cnot_segment"]:
+        rows = _rows(RESULTS / "runs/cnot_segment" / f"seed{seed}" / "evaluation/test_fidelity_by_cycle.csv")
+        np.testing.assert_array_equal([float(row["kak_reference"]) for row in rows], agfs)
+    env = TwoQubitWalshEnv(load_config(ROOT / "configs/cnot_segment.yaml"))
+    for index in (0, 777, 2047):
+        env.reset(seed=int(TEST_SEEDS[index]), options={"reference_coefficients": common})
+        np.testing.assert_allclose(env.target, common_target, rtol=0, atol=1e-12)
+        info = env.evaluate_physical_coefficients(env.base_physical_coefficients)
+        assert abs(info["average_gate_fidelity"] - agfs[index]) < 1e-9
+    env.close()
+
+
+def test_shared_reference_pins_unlisted_tasks_and_rejects_other_targets(tmp_path):
+    from walsh_rl.training.staged_training import generate_base_context_cache, load_reference_overrides
+
+    overrides = load_reference_overrides(RESULTS / "contexts/cnot_test_references.npz")
+    cnot = load_config(ROOT / "configs/cnot_segment.yaml")
+    generate_base_context_cache(cnot, tmp_path / "cnot", {"validation": (830000, 2), "test": (920000, 2)},
+                                reference_overrides=overrides)
+    for split in ("validation", "test"):
+        with np.load(tmp_path / "cnot" / f"{split}.npz") as payload:
+            np.testing.assert_array_equal(payload["analytic_coefficients"],
+                                          np.broadcast_to(overrides["common"], payload["analytic_coefficients"].shape))
+    with pytest.raises(ValueError, match="another target"):
+        generate_base_context_cache(load_config(ROOT / "configs/su4_segment.yaml"), tmp_path / "su4",
+                                    {"validation": (830000, 1)}, reference_overrides=overrides)
+
+
+def test_crab_archive_matches_its_checksums_and_recorded_hashes():
+    archive = ROOT / "archive/crab"
+    listed = {}
+    for line in (archive / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
+        digest, name = line.split(maxsplit=1)
+        listed[name] = digest
+    files = {str(path.relative_to(archive)) for path in archive.rglob("*") if path.is_file()}
+    assert set(listed) == files - {"SHA256SUMS", "README.md"}
+    for name, digest in listed.items():
+        assert _sha256(archive / name) == digest
+    # SHA-256 the research repository recorded for the frozen snapshot used by both CRAB runs
+    assert listed["reference_root/source/scripts/crab/crab.py"].startswith("91ebdb54e1e9aaed")
+    assert listed["reference_root/source/scripts/exchange_grape.py"].startswith("7cbb06401bfca39e")
+    # the snapshot's own record of its 33 source files
+    recorded = json.loads((archive / "reference_root/provenance.json").read_text(encoding="utf-8"))["source_hashes"]
+    source = {name.removeprefix("reference_root/source/"): digest for name, digest in listed.items()
+              if name.startswith("reference_root/source/")}
+    assert len(recorded) == 33 and source == recorded
+
+
+def test_detuning_contexts_are_the_original_fig7_tasks():
+    from walsh_rl.training.staged_training import ContextDataset
+
+    contexts = RESULTS / "detuning/su4_segment_seed17/contexts"
+    assert _sha256(contexts / "test.npz").startswith("c1bbc04c")
+    rows = _rows(RESULTS / "detuning/su4_segment_seed17/test_fidelity_by_bin.csv")
+    dataset = ContextDataset(contexts, "test")
+    assert dataset.size == len(rows) == 16000
+    with np.load(contexts / "test.npz") as payload:
+        np.testing.assert_array_equal(payload["seeds"], [int(row["context_seed"]) for row in rows])
+        detunings = np.abs(payload["noise"][:, :2])
+    binning = json.loads((RESULTS / "detuning/su4_segment_seed17/binning.json").read_text(encoding="utf-8"))
+    bins = np.array([int(row["detuning_bin"]) for row in rows])
+    assert np.bincount(bins).tolist() == [binning["tasks_per_bin"]] * binning["num_bins"]
+    # both qubit detunings of a task lie in its bin
+    np.testing.assert_array_equal(np.floor(detunings / binning["width_rad_s"]), np.stack([bins, bins], axis=1))
 
 
 def test_kak_factor_signs_do_not_change_the_noiseless_gate():

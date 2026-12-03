@@ -58,12 +58,15 @@ python scripts/check_released_policies.py --run results/runs/su4_segment/seed17 
 
 Use `configs/<setting>.yaml` matching the run; each setting needs its own test
 contexts because the environment signature includes the observation type. For
-`cnot_segment` leave out `--reference-file`. `--tasks 0` replays all 2,048 tasks.
+`cnot_segment` use `--reference-file results/contexts/cnot_test_references.npz`.
+`--tasks 0` replays all 2,048 tasks.
 
-`--reference-file` pins the KAK reference pulses of the random-SU(4) test tasks
-to the ones used in the paper. Without it, about one task in six can get a
-different reference pulse on another machine; see
-[reproduction gaps, G1](reproduction_gaps.md#g1-kak-reference-sign-depends-on-the-numerical-environment).
+`--reference-file` pins the KAK reference pulses to the ones used in the paper.
+Without it, the reference pulse computed on another machine can differ: on
+Linux x86-64 about one SU(4) task in six is affected, on macOS arm64 every
+SU(4) and every CNOT task; see
+[reproduction gaps, G1](reproduction_gaps.md#g1-kak-reference-sign-depends-on-the-numerical-environment)
+and [pinned reference pulses](#pinned-reference-pulses) below.
 
 To produce full evaluation outputs instead of a comparison, use the evaluator
 of the training pipeline on a stage root, for example
@@ -85,6 +88,9 @@ inference cycle costs 56 pulse evaluations and ten cycles cost
 `1 + 56 * 10 = 561` evaluations per task including the reference pulse.
 `--seed` sets the training seed only; task seeds come from the configuration.
 `--device cuda` moves the networks to a GPU; the quantum simulation stays on the CPU.
+
+For `cnot_segment` pass `--reference-file results/contexts/cnot_test_references.npz`;
+its shared pulse pins the reference of the training and validation tasks too.
 
 Retraining reproduces the results statistically, not bit for bit: the training
 contexts of the random-SU(4) settings can differ from the paper's for the same
@@ -122,10 +128,20 @@ sigma = 5e6 rad/s) with 400 Haar-random tasks each (task seeds 940000-955999),
 both qubit detunings in the same bin with random signs. `--use-cached-noise`
 is required: the detunings are the generated values, not a fresh Gaussian draw.
 The paper evaluates the policies of `su4_segment` seed 17. The stored result is
-`results/detuning/su4_segment_seed17/test_fidelity_by_bin.csv`; compare with
-`scripts/check_released_policies.py --expected <that file> --use-cached-noise`.
-The KAK reference pulses of these tasks cannot be pinned (G1), so a few tasks
-can differ from the stored values.
+`results/detuning/su4_segment_seed17/test_fidelity_by_bin.csv`.
+
+The generator recomputes the KAK reference pulses, which can differ from the
+paper's on another machine (G1). The paper's own 16,000 tasks (target, noise,
+reference pulse and task seed of each) are released unchanged in
+`results/detuning/su4_segment_seed17/contexts/`; to evaluate or replay exactly
+those tasks, use that directory instead of `work/contexts/detuning`:
+
+```sh
+python scripts/check_released_policies.py --run results/runs/su4_segment/seed17 \
+    --contexts results/detuning/su4_segment_seed17/contexts \
+    --expected results/detuning/su4_segment_seed17/test_fidelity_by_bin.csv \
+    --use-cached-noise --tasks 40
+```
 
 ## 5. GRAPE and CRAB
 
@@ -147,6 +163,11 @@ pulse for identical target and reference pulses (all CNOT tasks). `--smoke`
 runs one update on one quadrature node for testing. The stored per-task
 results are in `results/benchmarks/<target>/{grape,crab}.csv`.
 
+The research code that produced the stored CRAB numbers, including the frozen
+Fourier and dynamics module `crab.py` that both the SU(4) and the CNOT run
+imported, is kept verbatim in [`archive/crab/`](../archive/crab/README.md).
+The released `walsh_rl.benchmarks.fourier` gives bit-identical results to it.
+
 ## 6. Research-code parity
 
 With a checkout or archive of the research repository
@@ -158,3 +179,42 @@ python tools/compare_upstream.py --upstream /path/to/RL_Quantum_Gate_Control --o
 
 It runs the released and the original simulator and calibration environments
 side by side on the same tasks and random actions for all four settings.
+
+## 7. Pinned reference pulses
+
+| File | Tasks | Source |
+| --- | --- | --- |
+| `results/contexts/su4_test_references.npz` | 2,048 SU(4) test tasks, one pulse each | original test contexts of the `su4_segment` seed-17 run |
+| `results/contexts/cnot_test_references.npz` | every CNOT task, one shared pulse | original test contexts of the `cnot_segment` seed-17 run |
+| `results/detuning/su4_segment_seed17/contexts/test.npz` | the 16,000 Fig. 7 tasks | the original file itself |
+
+Users only pass a reference file to `--reference-file` (`prepare_contexts.py`,
+`run_pipeline.py`). Context generation recomputes the KAK fidelity of every
+listed task and stops with an error if one differs from the stored value. The
+CNOT file also holds the shared pulse as `common_coefficients`, which pins the
+CNOT training and validation tasks as well.
+
+The reference files are made in two steps:
+
+1. The maintainer copies the pulses from the original test contexts of a run
+   (`contexts/base/test.npz`, kept on the cluster and never committed to the
+   research repository) and checks them against the stored results, without
+   simulation:
+
+   ```sh
+   python tools/extract_test_references.py --shared \
+       --original <research run>/contexts/base/test.npz \
+       --stored results/runs/cnot_segment/seed17/evaluation/test_fidelity_by_cycle.csv \
+       --output results/contexts/cnot_test_references.npz \
+       --research-path RL_results/<run>/contexts/base/test.npz
+   ```
+
+   The tool requires the task seeds to equal the stored ones and the KAK
+   fidelity of every task to equal the stored `kak_reference`; with `--shared`
+   (CNOT) it also requires one target and one pulse for all tasks. It records
+   the SHA-256 of the original file in the JSON file next to the output and in
+   `results/manifest.json`. For SU(4), leave out `--shared` and use a
+   `su4_segment` run. The SHA-256 of the originals are `39c4455e...` (SU(4); the
+   same file for the segment and global projection runs) and `a38c11a1...`
+   (CNOT, the same for all CNOT runs).
+2. Users load the file with `--reference-file`, as in sections 2 and 3.

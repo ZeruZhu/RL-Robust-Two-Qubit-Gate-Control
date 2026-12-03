@@ -27,7 +27,8 @@ are the observation ablations. All results are numerical simulations.
 | `scripts/` | Context generation, training, inference, benchmarks, policy replay check, paper figures |
 | `results/` | The paper's 24 training runs (validation curves, per-task test fidelities; policies of one run per setting), the detuning study and the GRAPE/CRAB results |
 | `figures/` | Fig. 1 sources; `figures/paper/data/` holds the numbers behind Figs. 2-7 and Table 1 |
-| `tools/` | Maintainer tools: import from the research repository, reference reconstruction, parity check, Fig. 1 build |
+| `tools/` | Maintainer tools: import from the research repository, reference-pulse extraction, parity check, Fig. 1 build |
+| `archive/crab/` | Verbatim code of the paper's CRAB runs: the frozen snapshot with `crab.py` that both runs imported, and the L-BFGS-B driver |
 | `tests/` | Unit tests and consistency checks of the released results |
 | `docs/` | [Reproduction](docs/reproduction.md), [results layout](docs/results.md), [validation](docs/validation.md), [provenance](docs/provenance.md), [reproduction gaps](docs/reproduction_gaps.md) |
 
@@ -55,7 +56,8 @@ is segment projection. The policies never see the noise realization.
 
 Python 3.11 or newer. The versions pinned in `requirements-tested.txt`, which
 were used for the release checks, need Python 3.12 or newer. The release was
-tested on Linux x86-64 with a CPU; macOS, Windows and GPUs were not tested.
+tested on Linux x86-64 with a CPU; the test suite also passes on macOS arm64.
+Windows and GPUs were not tested.
 
 ```sh
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
@@ -90,7 +92,9 @@ The script compares every cycle with the stored per-task fidelities. Policies
 are included for one run of each setting (`seed17`, 32 files); the other runs
 are listed with their policy hashes in `results/manifest.json`
 ([results layout](docs/results.md#policy-files)). The
-`--reference-file` option matters for the random-SU(4) settings; see
+`--reference-file` option pins the paper's KAK reference pulses; for
+`cnot_segment` use `results/contexts/cnot_test_references.npz`. Without it the
+reference pulse can differ between machines; see
 [reproduction gaps](docs/reproduction_gaps.md#g1-kak-reference-sign-depends-on-the-numerical-environment).
 
 **3. Train from scratch** (eight stages of 20,000 episodes each, per run):

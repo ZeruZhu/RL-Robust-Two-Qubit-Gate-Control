@@ -1,0 +1,82 @@
+{
+  "description": "Checks of the original test contexts copied from the cluster on 2026-12-03. Contexts regenerated with the pinned reference files are compared array by array with the original files; policy replay with scripts/check_released_policies.py (ten cycles, CPU) compares with the stored per-task fidelities (absolute differences; largest over the KAK reference and all stored cycles).",
+  "date": "2026-12-03",
+  "environment": "Linux x86-64, Python 3.13.18, NumPy 2.5.3, SciPy 1.18.1, PyTorch 2.15.0, run on the CPU",
+  "regenerated_test_contexts": {
+    "su4_test": {
+      "original_sha256": "39c4455e9a5995fa112b43a14ce1c7d0b1ea84f9388b90baa99c368bde298e59",
+      "generated_with": "scripts/prepare_contexts.py --config configs/su4_segment.yaml --split test --reference-file results/contexts/su4_test_references.npz",
+      "tasks": 2048,
+      "largest_difference_per_array": {
+        "alpha_commands": 0.0,
+        "analytic_agfs": 7.771561172376096e-16,
+        "analytic_coefficients": 0.0,
+        "cumulative_pulse_evaluations": 0.0,
+        "current_agfs": 7.771561172376096e-16,
+        "current_coefficients": 0.0,
+        "current_superoperators": 1.3394761424494087e-15,
+        "g_commands": 0.0,
+        "noise": 0.0,
+        "seeds": 0.0,
+        "targets": 5.9396931817445875e-15,
+        "x_commands": 0.0,
+        "y_commands": 0.0
+      }
+    },
+    "cnot_test": {
+      "original_sha256": "a38c11a1f9dc69a176dee23a143d9fe2a6de0dd310125f4f4c1668b1ab4e59e6",
+      "generated_with": "scripts/prepare_contexts.py --config configs/cnot_segment.yaml --split test --reference-file results/contexts/cnot_test_references.npz",
+      "tasks": 2048,
+      "largest_difference_per_array": {
+        "alpha_commands": 0.0,
+        "analytic_agfs": 5.551115123125783e-16,
+        "analytic_coefficients": 0.0,
+        "cumulative_pulse_evaluations": 0.0,
+        "current_agfs": 5.551115123125783e-16,
+        "current_coefficients": 0.0,
+        "current_superoperators": 1.9860273225978185e-15,
+        "g_commands": 0.0,
+        "noise": 0.0,
+        "seeds": 0.0,
+        "targets": 0.0,
+        "x_commands": 0.0,
+        "y_commands": 0.0
+      }
+    }
+  },
+  "policy_replay": {
+    "cnot_segment/seed17, pinned reference": {
+      "run": "runs/cnot_segment/seed17",
+      "contexts": "test contexts generated with contexts/cnot_test_references.npz",
+      "expected": "runs/cnot_segment/seed17/evaluation/test_fidelity_by_cycle.csv",
+      "tasks_checked": 32,
+      "tasks_within_1e_5": 32,
+      "max_error": 1.268155136457949e-09,
+      "tasks_within_1e_6": 32,
+      "tasks_above_1e_5": {}
+    },
+    "cnot_segment/seed17, default reference on this machine": {
+      "run": "runs/cnot_segment/seed17",
+      "contexts": "test contexts generated without --reference-file (coefficient 25 differs from the original by 0.24)",
+      "expected": "runs/cnot_segment/seed17/evaluation/test_fidelity_by_cycle.csv",
+      "tasks_checked": 32,
+      "tasks_within_1e_5": 32,
+      "max_error": 1.2681549144133442e-09,
+      "tasks_within_1e_6": 32,
+      "tasks_above_1e_5": {}
+    },
+    "detuning, su4_segment/seed17": {
+      "run": "runs/su4_segment/seed17",
+      "contexts": "detuning/su4_segment_seed17/contexts (original), --use-cached-noise",
+      "expected": "detuning/su4_segment_seed17/test_fidelity_by_bin.csv",
+      "tasks_checked": 40,
+      "tasks_within_1e_5": 38,
+      "max_error": 8.337748139775059e-05,
+      "tasks_within_1e_6": 34,
+      "tasks_above_1e_5": {
+        "950256": 1.702495306699081e-05,
+        "955589": 8.337748139775059e-05
+      }
+    }
+  }
+}

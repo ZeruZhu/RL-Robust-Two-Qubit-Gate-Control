@@ -22,9 +22,12 @@ results/
     test_fidelity_by_bin.csv           16,000 tasks: detuning bin and fidelity after ten cycles
     binning.json                       bin definition and task seeds
     summary.json
+    contexts/                          the 16,000 original test tasks (test.npz, 55 MB), metadata.json, env_config.yaml
   benchmarks/{su4,cnot}/{grape,crab}.csv   per-task held-out fidelity of GRAPE and CRAB
   contexts/su4_test_references.npz     pinned KAK reference pulses of the SU(4) test tasks
-  contexts/su4_test_references.json    how they were rebuilt and checked
+  contexts/su4_test_references.json    original file and checks
+  contexts/cnot_test_references.npz    the KAK reference pulse shared by all CNOT tasks
+  contexts/cnot_test_references.json   original file and checks
   manifest.json
 ```
 
@@ -76,11 +79,15 @@ identical in all of them.
 ## Not included
 
 - Per-episode training logs (`training_metrics.csv`, about 600 MB). No figure uses them.
-- Task context arrays (`*.npz`) and raw inference arrays (`*.npy`). They were never
-  committed to the research repository; `scripts/prepare_contexts.py` regenerates
-  the contexts and the per-task fidelities are in `evaluation/`.
+- Task context arrays (`*.npz`) apart from the Fig. 7 test tasks, and raw
+  inference arrays (`*.npy`). They were never committed to the research
+  repository. `scripts/prepare_contexts.py` regenerates the contexts; with the
+  reference files in `contexts/`, the test contexts equal the originals. The
+  per-task fidelities are in `evaluation/`.
 - GRAPE and CRAB optimized pulses. The research repository keeps only their
-  per-task fidelities; `scripts/run_benchmark.py` recomputes the pulses.
+  per-task fidelities; the pulses are on the cluster and
+  `scripts/run_benchmark.py` recomputes them. The code of the CRAB runs is in
+  `archive/crab/`, outside `results/`.
 - Training-resume checkpoints and replay buffers.
 
 See [reproduction gaps](reproduction_gaps.md) for what these omissions mean.

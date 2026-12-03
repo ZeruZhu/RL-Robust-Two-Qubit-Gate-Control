@@ -11,8 +11,11 @@ No value is computed here that the research repository does not already record:
 per-task fidelities are copied from its figure snapshot and cross-checked
 against the run summaries and checkpoint hashes stored with each run.
 
-Run ``tools/reconstruct_test_references.py`` afterwards; it adds the pinned
-SU(4) test reference pulses to ``results/contexts/`` and to the manifest.
+The task context arrays were never committed. Run with ``--source`` on the
+cluster checkout, which still holds them, the Fig. 7 test contexts are copied
+too. Afterwards run ``tools/extract_test_references.py`` for SU(4) and CNOT; it
+adds the pinned test reference pulses to ``results/contexts/`` and to the
+manifest.
 """
 from __future__ import annotations
 
@@ -39,6 +42,10 @@ SETTINGS = ("su4_segment", "su4_global", "su4_fidelity", "cnot_segment")
 POLICY_SEED = 17
 UNUSED_CONFIG_KEYS = ("horizon_end", "disable_analytic_reference", "experiment_name")
 CYCLES = 10
+CONTEXT_ARRAYS_NOTE = (
+    "task context arrays (*.npz) were never committed to the research repository; the Fig. 7 test contexts "
+    "are released here unchanged, the KAK reference pulses of the SU(4) and CNOT test tasks are in "
+    "contexts/, and scripts/prepare_contexts.py regenerates all other contexts")
 PROPOSALS_PER_CYCLE = sum(16 if key.startswith("alpha") else 4 for key in STAGE_ORDER)
 GPU_EVALUATION_NOTE = (
     "The ten-cycle test evaluation of this run was computed on a GPU. Its cycle-one "
@@ -269,6 +276,10 @@ def import_detuning(source: Path, output: Path, manifest: Manifest, metadata: di
     manifest.add(destination / "test_fidelity_by_bin.csv", [source / SNAPSHOT / "detuning_fidelities.csv"],
                  "figure snapshot rows; fidelity after ten inference cycles")
     manifest.copy(contexts / "binning.json", destination / "binning.json")
+    if (contexts / "test.npz").exists():  # only in the cluster checkout, never committed
+        for name in ("test.npz", "metadata.json", "env_config.yaml"):
+            manifest.copy(contexts / name, destination / "contexts" / name,
+                          "copied unchanged from the cluster (the research repository never held the context arrays)")
     recorded = json.loads((evaluation / "validation.json").read_text())
     final = np.array([float(row["cycle_10"]) for row in table])
     np.testing.assert_allclose(final.mean(), recorded["cycle_means"][-1], rtol=0, atol=1e-12)
@@ -374,7 +385,7 @@ def main() -> None:
         excluded_incomplete_runs=excluded,
         not_included=dict(
             training_metrics="per-episode training logs (training_metrics.csv, about 600 MB) stay in the research repository",
-            context_arrays="task context arrays (*.npz) were never committed; regenerate them with scripts/prepare_contexts.py",
+            context_arrays=CONTEXT_ARRAYS_NOTE,
             per_task_raw_arrays="raw inference arrays (*.npy) are cluster-only; their per-task fidelities are in evaluation/",
         ),
         files=sorted(manifest.entries, key=lambda item: item["path"]),
