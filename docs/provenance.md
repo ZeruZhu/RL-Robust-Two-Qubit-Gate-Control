@@ -80,8 +80,8 @@ in its own environment, the original `crab.py` with the runs'
 `continuous_adjoint.py` produced `tests/data/crab_original_reference.npz`
 (Fourier frequencies, projected coefficients, channels, robust objective and
 gradient for random coefficients on two Fig. 7 SU(4) tasks and the CNOT task);
-the released code reproduces every value exactly on Linux x86-64
-(`tests/test_benchmarks.py`). Release `v1.0.0` keeps a verbatim copy of the
+the released code reproduces every value exactly on Linux x86-64 and to
+roundoff on macOS arm64 (`tests/test_benchmarks.py`). Release `v1.0.0` keeps a verbatim copy of the
 snapshot and the driver under `archive/crab/`; later versions do not.
 
 | Original file | SHA-256 |

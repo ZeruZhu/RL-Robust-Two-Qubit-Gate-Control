@@ -77,6 +77,7 @@ def test_crab_reproduces_the_original_snapshot_code():
         for name, value_here in (("coefficients", coefficients),
                                  ("channels", dynamics.channels(coefficients, stored["detunings"][i])),
                                  ("objective", np.array(dynamics.objective(coefficients, nodes, weights))),
-                                 ("gradient", np.concatenate(([value], np.ravel(gradient)))),
-                                 ("pullback", pullback)):
-            np.testing.assert_allclose(value_here, stored[f"{name}_{i}"], rtol=1e-10, atol=1e-12, err_msg=name)
+                                 ("gradient", np.concatenate(([value], np.ravel(gradient))))):
+            np.testing.assert_allclose(value_here, stored[f"{name}_{i}"], rtol=0, atol=1e-13, err_msg=name)
+        # central differences with step 1e-6 turn roundoff of 1e-15 into about 1e-9
+        np.testing.assert_allclose(pullback, stored[f"pullback_{i}"], rtol=0, atol=1e-9, err_msg="pullback")

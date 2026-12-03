@@ -98,8 +98,10 @@ and the runs' `continuous_adjoint.py` gave the values in
 coefficients, channels, robust objective, adjoint gradient and projection
 pullback for random coefficients on two of the paper's SU(4) detuning tasks and
 the CNOT task. The released `walsh_rl.benchmarks` reproduces all of them
-exactly on Linux x86-64; `tests/test_benchmarks.py` checks them to 1e-10
-(relative) on every run ([provenance](provenance.md#crab-source)).
+exactly on Linux x86-64. On macOS 15.7 arm64 they agree to 3e-15, except the
+projection pullback, a central difference with step 1e-6, which agrees to
+4.5e-12. `tests/test_benchmarks.py` checks them to 1e-13 (the pullback to
+1e-9) on every run ([provenance](provenance.md#crab-source)).
 
 ## Figures and tables
 
